@@ -15,7 +15,6 @@ export default function Home() {
       <Pager />
       <main className="home page" id="top">
         <header className="home-top">
-          <span className="mark">one48</span>
           <nav className="home-nav">
             <a href="#projects" className="quiet">
               Projects
