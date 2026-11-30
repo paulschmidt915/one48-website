@@ -22,6 +22,9 @@ export default function Home() {
             <Link href="/blog" className="quiet">
               Blog
             </Link>
+            <Link href="/pulse" className="quiet">
+              Pulse
+            </Link>
             <Link href="/legal" className="quiet">
               Legal
             </Link>
