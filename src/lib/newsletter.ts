@@ -66,11 +66,11 @@ const fields = [
   'radial-gradient(ellipse 60% 32% at 25% 66%, #b3c1d4 0%, rgba(179,193,212,0) 70%)',
 ].join(', ')
 
-const escape = (s: string) =>
+export const escape = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-/** The frame every e-mail sits in. */
-function layout({ preview, body, footer, lang = 'en' }: { preview: string; body: string; footer: string; lang?: 'de' | 'en' }): string {
+/** The frame every e-mail sits in. A button table with the class "wide" spans the card on phones. */
+export function layout({ preview, body, footer, lang = 'en' }: { preview: string; body: string; footer: string; lang?: 'de' | 'en' }): string {
   const site = newsletter.siteUrl
   return `<!doctype html>
 <html lang="${lang}">
@@ -101,6 +101,8 @@ function layout({ preview, body, footer, lang = 'en' }: { preview: string; body:
   @media (max-width: 520px) {
     .card { padding: 30px 24px !important; border-radius: 24px !important; }
     .h1 { font-size: 40px !important; }
+    .wide, .wide tbody, .wide tr, .wide td, .wide a { display: block !important; width: 100% !important; box-sizing: border-box; text-align: center; }
+    .wide a { padding-left: 12px !important; padding-right: 12px !important; white-space: nowrap; }
   }
 </style>
 </head>
@@ -137,15 +139,15 @@ function layout({ preview, body, footer, lang = 'en' }: { preview: string; body:
 </html>`
 }
 
-const h1 = (inner: string) =>
+export const h1 = (inner: string) =>
   `<h1 class="h1" style="margin:0 0 18px;font-size:48px;line-height:0.96;font-weight:480;letter-spacing:-0.045em;color:${ink};">${inner}</h1>`
 
-const button = (href: string, label: string) =>
-  `<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:999px;background-color:${ink};">
+export const button = (href: string, label: string, wide = false) =>
+  `<table role="presentation" cellpadding="0" cellspacing="0"${wide ? ' class="wide"' : ''}><tr><td style="border-radius:999px;background-color:${ink};">
     <a href="${href}" style="display:inline-block;padding:15px 28px;border-radius:999px;background-color:${ink};color:${paper};text-decoration:none;font-size:16px;font-weight:500;letter-spacing:-0.01em;">${label}</a>
   </td></tr></table>`
 
-const footerLink = (href: string, label: string) => `<a href="${href}" style="color:${soft};text-decoration:underline;">${label}</a>`
+export const footerLink = (href: string, label: string) => `<a href="${href}" style="color:${soft};text-decoration:underline;">${label}</a>`
 
 export function confirmEmail(token: string): { subject: string; html: string; text: string } {
   const url = `${newsletter.siteUrl}/newsletter/confirm?token=${encodeURIComponent(token)}`
