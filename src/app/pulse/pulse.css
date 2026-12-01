@@ -1,4 +1,4 @@
-/* ───────── AI Pulse: lab news, leaderboard and papers ───────── */
+/* ───────── AI Pulse: who leads, which model for what, what changed ───────── */
 
 .pulse {
   --pad: clamp(1.25rem, 3.2vw, 3rem);
@@ -39,16 +39,19 @@
   animation: pulse 2.4s ease-out infinite;
 }
 
-/* News on the left, leaderboard and papers beside it; one column on phones. */
+/* Wide bucket and narrow bucket side by side; the tables span both; one column on phones. */
 .pulse-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
   gap: 0.5rem;
   align-items: start;
 }
-.pulse-aside { display: grid; gap: 0.5rem; }
+.bucket-best,
+.bucket-labs { grid-column: 1 / -1; }
+.bucket-lead,
+.bucket-changes { align-self: stretch; }
 @media (max-width: 62rem) {
-  .pulse-layout { grid-template-columns: 1fr; }
+  .pulse-layout { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ───────── Buckets: glass panels like the project tiles ───────── */
@@ -65,8 +68,9 @@
   backdrop-filter: blur(14px) saturate(1.2);
   animation: rise-soft 0.9s var(--ease-out) 0.12s both;
 }
-.pulse-aside .bucket:nth-child(1) { animation-delay: 0.2s; }
-.pulse-aside .bucket:nth-child(2) { animation-delay: 0.28s; }
+.pulse-layout > .bucket:nth-child(2) { animation-delay: 0.18s; }
+.pulse-layout > .bucket:nth-child(3) { animation-delay: 0.24s; }
+.pulse-layout > .bucket:nth-child(n + 4) { animation-delay: 0.3s; }
 
 .bucket-head {
   display: flex;
@@ -114,6 +118,230 @@
 .pb-seg button:hover { background: rgb(255 255 255 / 0.85); color: var(--color-ink); }
 .pn-labs button[aria-pressed='true'],
 .pb-seg button[aria-pressed='true'] { color: var(--color-paper); background: var(--color-ink); box-shadow: none; }
+
+/* ───────── Shared: lab dot, tags ───────── */
+
+.dot {
+  flex: none;
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.45rem;
+  border-radius: 50%;
+  vertical-align: 0.08em;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 1.25rem;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+  color: var(--soft);
+  background: rgb(16 19 26 / 0.06);
+}
+.tag-top { color: var(--color-paper); background: var(--color-ink); }
+.tag-off { color: #7a4a00; background: rgb(250 178 25 / 0.28); }
+
+/* ───────── Who leads ───────── */
+
+.pl-hero {
+  display: grid;
+  gap: 0.2rem;
+  margin: -0.2rem 0 1rem;
+}
+.pl-lab {
+  display: flex;
+  align-items: center;
+  font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+.pl-lab .dot { width: 0.32em; height: 0.32em; margin-right: 0.3em; }
+.pl-model { font-size: 1rem; font-weight: 500; letter-spacing: -0.01em; }
+.pl-since { margin-left: 0.5rem; font-size: 0.8125rem; font-weight: 400; color: var(--muted); }
+
+.bucket-lead { display: flex; flex-direction: column; }
+.pl-chart { position: relative; flex: 1 1 auto; min-height: 300px; touch-action: pan-y; }
+.pl-chart svg { position: absolute; inset: 0; display: block; overflow: visible; cursor: crosshair; }
+@media (max-width: 40rem) {
+  .pl-chart { min-height: 230px; }
+}
+.pl-grid { stroke: rgb(16 19 26 / 0.07); stroke-width: 1; }
+.pl-axis { font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.pl-end { font-size: 12px; font-weight: 500; fill: var(--color-ink); }
+.pl-dot { stroke: rgb(255 255 255 / 0.95); stroke-width: 2; }
+.pl-cross { stroke: rgb(16 19 26 / 0.35); stroke-width: 1; pointer-events: none; }
+.pl-tip {
+  position: absolute;
+  top: 0.25rem;
+  z-index: 2;
+  display: grid;
+  gap: 0.25rem;
+  min-width: 13rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.75rem;
+  font-size: 0.8125rem;
+  background: rgb(255 255 255 / 0.94);
+  box-shadow: 0 0 0 1px rgb(16 19 26 / 0.06), 0 10px 28px -12px rgb(16 19 26 / 0.3);
+  pointer-events: none;
+}
+.pl-tip-date { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.pl-tip-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0 0.1rem; }
+.pl-tip-model { min-width: 0; }
+.pl-tip-org { color: var(--muted); }
+.pl-tip-score { padding-left: 0.75rem; font-variant-numeric: tabular-nums; }
+
+/* ───────── Changes ───────── */
+
+.pc-list { display: grid; }
+.pc-item {
+  display: grid;
+  grid-template-columns: 3.25rem 1fr;
+  gap: 0.5rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--hair);
+}
+.pc-item:first-child { border-top: 0; padding-top: 0.1rem; }
+.pc-item time { padding-top: 0.1rem; font-size: 0.8125rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pc-what { display: grid; gap: 0.35rem; min-width: 0; }
+.pc-names { font-size: 0.9375rem; font-weight: 500; line-height: 1.3; letter-spacing: -0.01em; }
+.pc-off { color: var(--soft); text-decoration: line-through; text-decoration-color: rgb(16 19 26 / 0.3); }
+.pc-more { color: var(--muted); }
+.pc-news { border-radius: 0.6rem; transition: opacity 0.2s ease; }
+.pc-news:hover .pc-names { text-decoration: underline; text-decoration-color: rgb(16 19 26 / 0.3); text-underline-offset: 0.15em; }
+.pc-source { font-size: 0.75rem; color: var(--muted); }
+.pc-tags { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+
+/* ───────── Best for ───────── */
+
+.pf-table { display: grid; margin: 0 -0.6rem; }
+.pf-head,
+.pf-line {
+  display: grid;
+  grid-template-columns: minmax(11rem, 1.25fr) repeat(3, minmax(0, 1fr)) 1rem;
+  column-gap: 1rem;
+  align-items: start;
+  padding: 0 0.6rem;
+}
+.pf-head {
+  padding-bottom: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.pf-row { position: relative; }
+.pf-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0.6rem;
+  right: 0.6rem;
+  height: 1px;
+  background: var(--hair);
+}
+.pf-line {
+  width: 100%;
+  padding-block: 0.75rem 0.8rem;
+  border-radius: 0.8rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.pf-line:hover,
+.pf-row.is-open .pf-line { background: rgb(255 255 255 / 0.55); }
+.pf-use, .pf-pick { display: grid; gap: 0.2rem; min-width: 0; }
+.pf-name { font-size: 1rem; font-weight: 500; letter-spacing: -0.015em; line-height: 1.25; }
+.pf-bench { font-size: 0.75rem; color: var(--muted); line-height: 1.35; }
+.pf-label { display: none; font-size: 0.6875rem; font-weight: 600; color: var(--muted); }
+.pf-model { display: block; font-size: 0.9375rem; font-weight: 500; line-height: 1.3; letter-spacing: -0.01em; }
+.pf-model .tag { margin-left: 0.4rem; }
+.pf-sub { padding-left: 0.95rem; font-size: 0.8125rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pf-none { color: var(--muted); }
+.pf-chev {
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-top: 0.4rem;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: rotate(45deg);
+  transition: transform 0.3s var(--ease-out);
+}
+.pf-row.is-open .pf-chev { transform: translateY(0.2rem) rotate(-135deg); }
+
+.pf-rank {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.4rem 0.6rem 0.9rem calc(0.6rem + min(20%, 12.25rem));
+  animation: fade-in 0.35s ease both;
+}
+.pf-rank li {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(9rem, 1.1fr) minmax(4rem, 1fr) 2.75rem 6.5rem;
+  align-items: center;
+  column-gap: 0.75rem;
+  font-size: 0.875rem;
+}
+.pf-rank .pf-model { font-size: 0.875rem; }
+.pf-i, .pf-pct, .pf-price { font-variant-numeric: tabular-nums; color: var(--muted); }
+.pf-pct { text-align: right; color: var(--color-ink); }
+.pf-price { font-size: 0.8125rem; }
+.pf-bar { height: 0.45rem; border-radius: 999px; background: rgb(16 19 26 / 0.05); }
+.pf-bar span { display: block; height: 100%; border-radius: 999px; }
+
+/* ───────── Models by lab ───────── */
+
+.pm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 1.25rem 1.75rem;
+}
+.pm-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid rgb(16 19 26 / 0.14);
+}
+.pm-name { font-size: 1rem; font-weight: 600; letter-spacing: -0.015em; }
+.pm-app { font-size: 0.8125rem; color: var(--muted); transition: color 0.2s ease; }
+.pm-app:hover { color: var(--color-ink); }
+.pm-models { display: grid; margin: 0.2rem -0.5rem 0; }
+.pm-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 0.75rem;
+  row-gap: 0.3rem;
+  align-items: center;
+  padding: 0.5rem;
+  border-radius: 0.7rem;
+  transition: background-color 0.2s ease;
+}
+a.pm-row:hover { background: rgb(255 255 255 / 0.55); }
+.pm-mname { font-size: 0.9375rem; font-weight: 500; letter-spacing: -0.01em; line-height: 1.25; }
+.pm-price { font-size: 0.8125rem; color: var(--soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pm-track { height: 0.3rem; border-radius: 999px; background: rgb(16 19 26 / 0.05); }
+.pm-track span { display: block; height: 100%; border-radius: 999px; opacity: 0.85; }
+.pm-ctx { font-size: 0.75rem; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.pm-tags { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.25rem; }
+
+@media (max-width: 48rem) {
+  .pf-head { display: none; }
+  .pf-line { grid-template-columns: repeat(3, minmax(0, 1fr)) 1rem; row-gap: 0.6rem; }
+  .pf-use { grid-column: 1 / -2; }
+  .pf-chev { grid-column: -2; grid-row: 1; }
+  .pf-label { display: block; }
+  .pf-model { font-size: 0.875rem; }
+  .pf-sub { padding-left: 0; font-size: 0.75rem; }
+  .pf-rank { padding-left: 0.6rem; }
+  .pf-rank li { grid-template-columns: 1.25rem 1fr 3rem 2.5rem; }
+  .pf-price { display: none; }
+}
 
 /* ───────── Lab news ───────── */
 
@@ -237,44 +465,8 @@
   box-shadow: 0 0 0 2px rgb(255 255 255 / 0.9);
 }
 
-/* ───────── Papers ───────── */
-
-.pp-list { display: grid; margin: 0 -0.6rem; }
-.pp-list li { position: relative; }
-.pp-list li + li::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0.6rem;
-  right: 0.6rem;
-  height: 1px;
-  background: var(--hair);
-}
-.pp-paper {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  column-gap: 0.75rem;
-  row-gap: 0.2rem;
-  padding: 0.6rem;
-  border-radius: 0.8rem;
-  transition: background-color 0.2s ease;
-}
-.pp-paper:hover { background: rgb(255 255 255 / 0.55); }
-.pp-title { font-size: 0.9375rem; font-weight: 500; line-height: 1.3; letter-spacing: -0.01em; text-wrap: pretty; }
-.pp-votes { font-size: 0.75rem; font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
-.pp-summary {
-  grid-column: 1 / -1;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  font-size: 0.8125rem;
-  line-height: 1.45;
-  color: var(--soft);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .bucket, .pulse-title, .pulse-beat { animation: none; }
+  .bucket, .pulse-title, .pulse-beat, .pf-rank { animation: none; }
 }
 
 /* Phones: the lab filter is one row that scrolls sideways. */

@@ -4,8 +4,10 @@ import { useEffect, useMemo, useState } from 'react'
 import RollLink from '@/components/RollLink'
 import type { Post, Pulse } from './data'
 import { ago, dayKey, dayLabel } from './format'
+import { BestFor, Changes, Lead, Lineups } from './Insights'
 import { labName, labs } from './sources'
-import { leaderboardUrl, papersUrl, type Paper, type Ranked } from './stats'
+import { leaderboardUrl, type Ranked } from './stats'
+import { Bucket } from './ui'
 
 const step = 24
 
@@ -39,34 +41,18 @@ export default function Board({ data }: { data: Pulse }) {
       </h1>
 
       <div className="pulse-layout">
+        {data.models && (
+          <>
+            <Lead data={data.models} now={now} />
+            <Changes data={data.models} posts={data.posts} now={now} />
+            <BestFor data={data.models} />
+          </>
+        )}
         <News posts={data.posts} now={now} since={since} />
-        <div className="pulse-aside">
-          <Leaderboard rows={data.boards.leaderboard} />
-          <Papers rows={data.boards.papers} />
-        </div>
+        <Leaderboard rows={data.leaderboard} />
+        {data.models && <Lineups data={data.models} />}
       </div>
     </main>
-  )
-}
-
-function Bucket({ title, href, unit, children, className }: { title: string; href?: string; unit?: string; children?: React.ReactNode; className?: string }) {
-  return (
-    <section className={`bucket ${className ?? ''}`}>
-      <h2 className="bucket-head">
-        {href ? (
-          <a href={href} target="_blank" rel="noopener noreferrer">
-            {title}
-            <span className="bucket-arrow" aria-hidden>
-              ↗
-            </span>
-          </a>
-        ) : (
-          title
-        )}
-        {unit && <span className="bucket-unit">{unit}</span>}
-      </h2>
-      {children}
-    </section>
   )
 }
 
@@ -172,30 +158,6 @@ function Leaderboard({ rows }: { rows: Ranked[] | null }) {
           </li>
         ))}
       </ol>
-    </Bucket>
-  )
-}
-
-// ───────── Papers of the day ─────────
-
-function Papers({ rows }: { rows: Paper[] | null }) {
-  return (
-    <Bucket title="Papers" href={papersUrl} className="bucket-papers">
-      {rows && (
-        <ol className="pp-list">
-          {rows.map((p) => (
-            <li key={p.url}>
-              <a href={p.url} target="_blank" rel="noopener noreferrer" className="pp-paper">
-                <span className="pp-title">{p.title}</span>
-                <span className="pp-votes" title="Upvotes on Hugging Face">
-                  ▲ {p.upvotes}
-                </span>
-                {p.summary && <span className="pp-summary">{p.summary}</span>}
-              </a>
-            </li>
-          ))}
-        </ol>
-      )}
     </Bucket>
   )
 }

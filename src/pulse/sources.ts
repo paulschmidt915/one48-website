@@ -1,4 +1,4 @@
-// The labs whose news AI Pulse collects. A new lab is a new entry here; fetching lives in ./feeds.ts.
+// The labs (and their CEOs) whose news AI Pulse collects. A new source is a new entry here; fetching lives in ./feeds.ts.
 
 export type FeedSource = {
   id: string
@@ -12,10 +12,14 @@ export type FeedSource = {
   link?: RegExp
   /** Only posts whose URL matches, e.g. the lab's own posts in a blog that also carries guest posts. */
   only?: RegExp
+  /** For kind "page" whose listing shows no dates: read each post's date from the post itself. */
+  postDates?: boolean
+  /** The lab in ./makers.ts the source speaks for (its colour on the page). */
+  maker?: string
 }
 
 export const labs: FeedSource[] = [
-  { id: 'openai', name: 'OpenAI', home: 'https://openai.com/news/', kind: 'rss', url: 'https://openai.com/news/rss.xml' },
+  { id: 'openai', name: 'OpenAI', home: 'https://openai.com/news/', kind: 'rss', url: 'https://openai.com/news/rss.xml', maker: 'openai' },
   {
     id: 'anthropic',
     name: 'Anthropic',
@@ -23,9 +27,22 @@ export const labs: FeedSource[] = [
     kind: 'page',
     url: 'https://www.anthropic.com/news',
     link: /^\/news\/[a-z0-9-]+$/,
+    maker: 'anthropic',
   },
-  { id: 'deepmind', name: 'Google DeepMind', home: 'https://deepmind.google/blog/', kind: 'rss', url: 'https://deepmind.google/blog/rss.xml' },
-  { id: 'google', name: 'Google', home: 'https://blog.google/technology/ai/', kind: 'rss', url: 'https://blog.google/technology/ai/rss/' },
+  // The CEOs' own essays: where strategy shows first (what gets released, and when).
+  {
+    id: 'amodei',
+    name: 'Dario Amodei',
+    home: 'https://darioamodei.com',
+    kind: 'page',
+    url: 'https://darioamodei.com',
+    link: /^\/(?:post|essay)\/[a-z0-9-]+$/,
+    postDates: true,
+    maker: 'anthropic',
+  },
+  { id: 'altman', name: 'Sam Altman', home: 'https://blog.samaltman.com', kind: 'atom', url: 'https://blog.samaltman.com/posts.atom', maker: 'openai' },
+  { id: 'deepmind', name: 'Google DeepMind', home: 'https://deepmind.google/blog/', kind: 'rss', url: 'https://deepmind.google/blog/rss.xml', maker: 'google' },
+  { id: 'google', name: 'Google', home: 'https://blog.google/technology/ai/', kind: 'rss', url: 'https://blog.google/technology/ai/rss/', maker: 'google' },
   {
     id: 'meta',
     name: 'Meta',
@@ -33,9 +50,10 @@ export const labs: FeedSource[] = [
     kind: 'page',
     url: 'https://ai.meta.com/blog/',
     link: /^https:\/\/ai\.meta\.com\/blog\/[a-z0-9-]+\/$/,
+    maker: 'meta',
   },
-  { id: 'mistral', name: 'Mistral', home: 'https://mistral.ai/news', kind: 'rss', url: 'https://mistral.ai/rss.xml' },
-  { id: 'qwen', name: 'Qwen', home: 'https://qwenlm.github.io/blog/', kind: 'rss', url: 'https://qwenlm.github.io/blog/index.xml' },
+  { id: 'mistral', name: 'Mistral', home: 'https://mistral.ai/news', kind: 'rss', url: 'https://mistral.ai/rss.xml', maker: 'mistral' },
+  { id: 'qwen', name: 'Qwen', home: 'https://qwenlm.github.io/blog/', kind: 'rss', url: 'https://qwenlm.github.io/blog/index.xml', maker: 'qwen' },
   {
     id: 'microsoft',
     name: 'Microsoft',
@@ -56,3 +74,4 @@ export const labs: FeedSource[] = [
 ]
 
 export const labName: Record<string, string> = Object.fromEntries(labs.map((l) => [l.id, l.name]))
+export const labMaker: Record<string, string | null> = Object.fromEntries(labs.map((l) => [l.id, l.maker ?? null]))

@@ -24,10 +24,10 @@ const xml = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@', t
 
 const ua = 'one48-pulse/1.0 (+https://www.one48.de/pulse)'
 
-async function get(url: string): Promise<string> {
+async function get(url: string, revalidate = feedTtl): Promise<string> {
   const res = await fetch(url, {
     headers: { 'user-agent': ua, accept: 'application/rss+xml, application/atom+xml, application/xml, text/html;q=0.9, */*;q=0.8' },
-    next: { revalidate: feedTtl },
+    next: { revalidate },
     signal: AbortSignal.timeout(10_000),
   })
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`)
@@ -141,13 +141,29 @@ function parsePage(body: string, src: FeedSource): Item[] {
 
 const newestFirst = (a: Item, b: Item) => (b.date ?? '').localeCompare(a.date ?? '')
 
+/** A post's publication date, from the post page itself. */
+async function postDate(url: string): Promise<string | null> {
+  try {
+    const html = await get(url, 86400)
+    const m =
+      /<meta[^>]+property="article:published_time"[^>]+content="([^"]+)"/i.exec(html) ??
+      /"datePublished"\s*:\s*"([^"]+)"/.exec(html) ??
+      /<time[^>]+datetime="([^"]+)"/i.exec(html)
+    return m ? iso(m[1]) : null
+  } catch {
+    return null
+  }
+}
+
 export type FeedResult = { source: string; items: Item[]; ok: boolean }
 
 export async function fetchFeed(src: FeedSource): Promise<FeedResult> {
   try {
     const body = await get(src.url)
     const items = src.kind === 'rss' ? parseRss(body, src) : src.kind === 'atom' ? parseAtom(body, src) : parsePage(body, src)
-    const clean = items.filter((i) => i.title && i.url.startsWith('http') && (!src.only || src.only.test(i.url)))
+    // Untitled posts ("-") are not news.
+    const clean = items.filter((i) => /[a-z]{2}/i.test(i.title) && i.url.startsWith('http') && (!src.only || src.only.test(i.url)))
+    if (src.postDates) await Promise.all(clean.slice(0, perSource).map(async (i) => (i.date ??= await postDate(i.url))))
     const sorted = clean.some((i) => i.date) ? clean.sort(newestFirst) : clean
     return { source: src.id, items: sorted.slice(0, perSource), ok: sorted.length > 0 }
   } catch (err) {
@@ -158,16 +174,40 @@ export async function fetchFeed(src: FeedSource): Promise<FeedResult> {
 
 // ───────── The article itself, for the summary ─────────
 
+/** Words that mark a decision in a long essay: a release held back or delayed, a shutdown, a price. */
+const strong = /\b(paus|delay|postpon|withh|held back|hold(?:ing)? back|shut(?:ting)? down|deprecat|retir)\w*/i
+const weak = /\b(releas|launch|deploy|pric|availab|announc|decid|commit)\w*/i
+
+/**
+ * The paragraphs of a post, cut to `max` characters. A long essay keeps its opening and then the
+ * paragraphs that announce something (often far down the page), the clearest decisions first.
+ */
+function fit(paragraphs: string[], max: number): string {
+  const all = paragraphs.join(' ')
+  if (all.length <= max) return all
+  let used = 0
+  let head = 0
+  while (head < paragraphs.length && used + paragraphs[head].length < max * 0.35) used += paragraphs[head++].length + 1
+  const rest = paragraphs.slice(head).map((p, i) => ({ p, i }))
+  const picked = new Set<number>()
+  for (const tier of [strong, weak])
+    for (const { p, i } of rest)
+      if (!picked.has(i) && tier.test(p) && used + p.length <= max) picked.add(i), (used += p.length + 1)
+  return [...paragraphs.slice(0, head), '[…]', ...rest.filter(({ i }) => picked.has(i)).map(({ p }) => p)].join(' ')
+}
+
 /** The readable text of a post: its paragraphs, without navigation, scripts and footers. */
-export async function fetchArticle(url: string, max = 6000): Promise<string> {
+export async function fetchArticle(url: string, max = 9000): Promise<string> {
   try {
-    const res = await fetch(url, { headers: { 'user-agent': ua, accept: 'text/html' }, cache: 'no-store', signal: AbortSignal.timeout(10_000) })
+    // Each post is read once (its summary is cached), so a day of reuse is plenty.
+    const res = await fetch(url, { headers: { 'user-agent': ua, accept: 'text/html' }, next: { revalidate: 86400 }, signal: AbortSignal.timeout(10_000) })
     if (!res.ok) return ''
     const html = await res.text()
-    // The article is where the paragraphs are: join every <p> of real length, outside navigation and footers.
+    // The article is where the paragraphs are: join every paragraph and list item of real length,
+    // outside navigation and footers (essays often state their decisions in lists).
     const body = html.replace(/<(nav|header|footer|aside|form|svg|noscript|button|script|style)\b[\s\S]*?<\/\1>/gi, ' ')
-    const paragraphs = [...body.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)].map((m) => plain(m[1], 2000)).filter((t) => t.length > 50)
-    const text = plain(paragraphs.join(' '), max)
+    const paragraphs = [...body.matchAll(/<(p|li|blockquote)\b[^>]*>([\s\S]*?)<\/\1>/gi)].map((m) => plain(m[2], 2000)).filter((t) => t.length > 50)
+    const text = plain(fit(paragraphs, max), max)
     if (text.length > 300) return text
     // Pages rendered in the browser: fall back to the description they give to link previews.
     const meta = /<meta[^>]+(?:name|property)="(?:og:)?description"[^>]+content="([^"]*)"/i.exec(html)

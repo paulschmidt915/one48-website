@@ -1,6 +1,7 @@
 // The AI layer: an OpenAI model reads every new post once, writes what it says in a few sentences,
-// drops noise (bug-fix notes, off-topic and promotional posts) and spots the same story told by two
-// labs. Results are kept per post in Vercel's Runtime Cache, so each post is read only once.
+// keeps what matters for the models (drops bug-fix notes, minor product features, promotion), flags
+// the big stories and spots the same story told twice. Results are kept per post in Vercel's
+// Runtime Cache, so each post is read only once.
 
 import crypto from 'node:crypto'
 import { getCache } from '@vercel/functions'
@@ -14,21 +15,27 @@ export type Note = {
   summary?: string
   /** Id of the post that already tells this story. */
   dup?: string
+  /** A big story for the model landscape, with a short headline for the list of changes. */
+  headline?: string
 }
 
 const model = process.env.PULSE_MODEL || 'gpt-6-luna'
-const version = 'v2'
+const version = 'v3'
 const ttl = 60 * 60 * 24 * 45
 const perCall = 6
 
 const key = (id: string) => `${version}:${crypto.createHash('sha256').update(id).digest('base64url').slice(0, 22)}`
 
-const instructions = `You write the news list of AI Pulse, a page for people who follow AI professionally.
+const instructions = `You write the news list of AI Pulse, a page for people who decide which AI model to use, which provider to pay for, and want to know which models lead. The page is about the frontier models and the labs behind them.
+
+Sources are the AI labs' blogs and the essays of their CEOs (for example Dario Amodei of Anthropic, Sam Altman of OpenAI).
 
 For every NEW post:
-1. summary: two or three plain sentences (at most 50 words) on what the post actually says: what was released, found or decided, with the concrete facts (names, numbers, availability). No hype, no "In this post", no opinions. Write in English.
-2. keep: false for noise: maintenance notes that only fix bugs, posts not about AI (gaming deals, consumer hardware promotions, holiday posts), and marketing without news (customer stories, webinars, events, hiring). Otherwise true. When unsure, keep.
-3. duplicate_of: if the post reports the same announcement as another post (NEW or KNOWN), the key of the original (the lab that made it, or the earlier post); otherwise null.`
+1. summary: two or three plain sentences (at most 50 words) on what the post actually says: what was released, found or decided, with the concrete facts (names, numbers, availability, dates). For an essay, the decisions it announces first (what the lab will release, hold back or delay, and until when), then its main claim. No hype, no "In this post", no opinions. Write in English.
+2. keep: true when the post matters for the models: new or updated models, what they can do, benchmarks, prices, plans and availability, models withheld, limited or shut down, safety decisions about models, the lab's strategy (CEO essays included), research on frontier models, and big company news of the labs (IPO, leadership, mergers). false for: notes that only fix bugs, minor product features that do not change which model to pick (settings, UI, integrations), posts not about AI, personal posts, and marketing without news (customer stories, webinars, events, hiring). When unsure, keep. A lab or its CEO saying how it trains, releases, pauses or limits its own models is always keep=true.
+3. major: true only for the few stories that change which models people can use or what the leading labs will ship: a new frontier model, a lab pausing, holding back or delaying models (also when this is announced inside a long essay), a big price or plan change, a model being shut down. Company finance (IPO, funding, shares), partnerships, research results and opinion pieces without a decision are never major. Most posts are false.
+4. headline: when major, at most 9 words saying what happened, starting with the actor (for example "Anthropic pauses release of new frontier models"). Otherwise an empty string.
+5. duplicate_of: if the post reports the same announcement as another post (NEW or KNOWN), the key of the original (the lab that made it, or the earlier post); otherwise null. Two labs writing about a similar topic are not duplicates; only the same announcement is.`
 
 const schema = {
   type: 'object',
@@ -40,11 +47,13 @@ const schema = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['key', 'keep', 'summary', 'duplicate_of'],
+        required: ['key', 'keep', 'summary', 'major', 'headline', 'duplicate_of'],
         properties: {
           key: { type: 'string' },
           keep: { type: 'boolean' },
           summary: { type: 'string' },
+          major: { type: 'boolean' },
+          headline: { type: 'string' },
           duplicate_of: { type: ['string', 'null'] },
         },
       },
@@ -52,7 +61,7 @@ const schema = {
   },
 }
 
-type Raw = { key: string; keep: boolean; summary: string; duplicate_of: string | null }
+type Raw = { key: string; keep: boolean; summary: string; major: boolean; headline: string; duplicate_of: string | null }
 
 async function ask(client: OpenAI, fresh: (Item & { body: string })[], known: Item[]): Promise<Map<string, Note>> {
   const byKey = new Map<string, Item>()
@@ -75,7 +84,7 @@ async function ask(client: OpenAI, fresh: (Item & { body: string })[], known: It
       'KNOWN posts, already on the page (only for spotting duplicates):',
       ...(context.length ? context : ['(none)']),
     ].join('\n'),
-    reasoning: { effort: 'low' },
+    reasoning: { effort: 'medium' },
     max_output_tokens: 4000,
     text: { format: { type: 'json_schema', name: 'pulse_posts', schema, strict: true } },
   })
@@ -91,6 +100,7 @@ async function ask(client: OpenAI, fresh: (Item & { body: string })[], known: It
       keep: p.keep,
       ...(p.keep && p.summary.trim() ? { summary: p.summary.trim() } : {}),
       ...(dup && dup.id !== item.id ? { dup: dup.id } : {}),
+      ...(p.keep && p.major && p.headline.trim() ? { headline: p.headline.trim() } : {}),
     })
   }
   return out
@@ -115,12 +125,12 @@ export async function summarize(items: Item[]): Promise<Record<string, Note>> {
       .slice(0, 50)
 
   const client = new OpenAI({ timeout: 60_000, maxRetries: 1 })
-  // At most 90 new posts per rebuild (the first one has a backlog); three calls at a time.
+  // At most 90 new posts per rebuild (the first one has a backlog); five calls at a time.
   const batches: Item[][] = []
   for (let start = 0; start < Math.min(fresh.length, 90); start += perCall) batches.push(fresh.slice(start, start + perCall))
-  for (let round = 0; round < batches.length; round += 3) {
+  for (let round = 0; round < batches.length; round += 5) {
     const results = await Promise.all(
-      batches.slice(round, round + 3).map(async (batch) => {
+      batches.slice(round, round + 5).map(async (batch) => {
         // The feed's own text is enough when it is long; otherwise read the post.
         const withBody = await Promise.all(batch.map(async (i) => ({ ...i, body: i.text.length > 1200 ? i.text : (await fetchArticle(i.url)) || i.text })))
         try {

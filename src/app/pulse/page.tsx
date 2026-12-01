@@ -6,9 +6,11 @@ import { site } from '@/site'
 import './pulse.css'
 
 // The page is rebuilt in the background at most every 30 minutes; visitors always get a ready page.
+// Forced static because the OpenAI client's uncached requests would otherwise render it on every visit.
 export const revalidate = 1800
+export const dynamic = 'force-static'
 
-const description = 'What the AI labs published, in a few sentences each. With the leaderboard and the papers of the day.'
+const description = 'Which AI model for which job: who leads, the best model per use case, every lab’s line-up with prices, and what changed.'
 
 export const metadata: Metadata = {
   title: `AI Pulse – ${site.name}`,

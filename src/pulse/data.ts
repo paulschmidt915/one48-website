@@ -2,7 +2,8 @@
 
 import { fetchFeed } from './feeds'
 import { labs } from './sources'
-import { fetchBoards, type Boards } from './stats'
+import { fetchModels, type Models } from './models'
+import { fetchLeaderboard, type Ranked } from './stats'
 import { summarize } from './summarize'
 
 export type Post = {
@@ -14,15 +15,17 @@ export type Post = {
   summary?: string
   /** Other labs that told the same story. */
   also?: string[]
+  /** Set for the big stories: a short headline for the list of changes. */
+  headline?: string
 }
 
-export type Pulse = { at: string; posts: Post[]; boards: Boards }
+export type Pulse = { at: string; posts: Post[]; models: Models | null; leaderboard: Ranked[] | null }
 
 /** Posts older than this are not shown. */
 const maxAge = 45 * 86400_000
 
 export async function getPulse(): Promise<Pulse> {
-  const [results, boards] = await Promise.all([Promise.all(labs.map(fetchFeed)), fetchBoards()])
+  const [results, models, leaderboard] = await Promise.all([Promise.all(labs.map(fetchFeed)), fetchModels(), fetchLeaderboard()])
   const now = Date.now()
   const items = results.flatMap((r) => r.items).filter((i) => i.date && now - Date.parse(i.date) < maxAge)
   const notes = await summarize(items)
@@ -49,8 +52,9 @@ export async function getPulse(): Promise<Pulse> {
       url: i.url,
       date: i.date,
       ...(notes[i.id]?.summary ? { summary: notes[i.id].summary } : {}),
+      ...(notes[i.id]?.headline ? { headline: notes[i.id].headline } : {}),
       ...(also.has(i.id) ? { also: [...also.get(i.id)!] } : {}),
     }))
 
-  return { at: new Date().toISOString(), posts, boards }
+  return { at: new Date().toISOString(), posts, models, leaderboard }
 }
