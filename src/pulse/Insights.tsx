@@ -7,7 +7,7 @@ import { maker } from './makers'
 import type { Post } from './data'
 import type { Line, Model, Models, Move, UseCase } from './models'
 import { labMaker, labName } from './sources'
-import { Bucket, Dot, labColor, labLabel, price, shortDate, tokens, useSize } from './ui'
+import { Bucket, Dot, Icon, labColor, labLabel, price, shortDate, tokens, useSize } from './ui'
 
 const eciUrl = 'https://epoch.ai/benchmarks/eci'
 const benchUrl = 'https://epoch.ai/benchmarks'
@@ -18,7 +18,7 @@ const day = 86400_000
 export function Lead({ data, now }: { data: Models; now: number }) {
   const top = data.leader ? data.models[data.leader] : null
   return (
-    <Bucket title="Who leads" href={eciUrl} unit="Epoch Capabilities Index" className="bucket-lead">
+    <Bucket title="Who leads" href={eciUrl} unit="Epoch Capabilities Index" className="bucket-lead" id="leads">
       {top && (
         <p className="pl-hero">
           <span className="pl-lab">
@@ -208,10 +208,7 @@ export function Changes({ data, posts, now }: { data: Models; posts: Post[]; now
             )
           }
           const model = data.models[mv.model]
-          const tags = [
-            mv.tops.includes('Overall') ? '#1 overall' : mv.rank ? `#${mv.rank} overall` : null,
-            ...mv.tops.filter((t) => t !== 'Overall').map((t) => `#1 ${t}`),
-          ].filter(Boolean) as string[]
+          const overall = mv.tops.includes('Overall') ? 1 : mv.rank
           return (
             <li key={`m${mv.date}${mv.model}`} className="pc-item">
               <time dateTime={mv.date}>{shortDate(mv.date)}</time>
@@ -221,11 +218,12 @@ export function Changes({ data, posts, now }: { data: Models; posts: Post[]; now
                   {mv.model}
                 </span>
                 <span className="pc-tags">
-                  {tags.map((t) => (
-                    <span key={t} className={`tag ${t.startsWith('#1') ? 'tag-top' : ''}`}>
-                      {t}
-                    </span>
-                  ))}
+                  {overall && <span className={`tag ${overall === 1 ? 'tag-top' : ''}`}>#{overall} overall</span>}
+                  {mv.tops
+                    .filter((t) => t !== 'Overall')
+                    .map((t) => (
+                      <UseTag key={t} rank={1} use={data.useCases.find((u) => u.name === t)} />
+                    ))}
                 </span>
               </span>
             </li>
@@ -241,13 +239,13 @@ export function Changes({ data, posts, now }: { data: Models; posts: Post[]; now
 export function BestFor({ data }: { data: Models }) {
   const [open, setOpen] = useState<string | null>(null)
   return (
-    <Bucket title="Best for" href={benchUrl} unit="Epoch AI benchmarks" className="bucket-best">
+    <Bucket title="Best for" href={benchUrl} unit="Epoch AI benchmarks" className="bucket-best" id="best">
       <div className="pf-table" role="table">
         <div className="pf-head" role="row">
           <span role="columnheader" />
           <span role="columnheader">Best</span>
           <span role="columnheader">Best value</span>
-          <span role="columnheader">Open weights</span>
+          <span role="columnheader">Best open weights</span>
         </div>
         {data.useCases.map((u) => (
           <UseRow key={u.id} u={u} models={data.models} open={open === u.id} toggle={() => setOpen(open === u.id ? null : u.id)} />
@@ -286,15 +284,19 @@ function UseRow({ u, models, open, toggle }: { u: UseCase; models: Record<string
     <div className={`pf-row ${open ? 'is-open' : ''}`} role="rowgroup">
       <button type="button" className="pf-line" role="row" aria-expanded={open} onClick={toggle}>
         <span className="pf-use" role="rowheader">
-          <span className="pf-name">{u.name}</span>
-          <span className="pf-bench">{u.benchmarks.join(' · ')}</span>
+          <span className="pf-name">
+            <Icon name={u.id} />
+            {u.name}
+          </span>
         </span>
         {pick(u.best, 'Best')}
-        {pick(u.value, 'Best value')}
-        {pick(u.open, 'Open weights')}
+        {pick(u.value, 'Value')}
+        {pick(u.open, 'Open')}
         <span className="pf-chev" aria-hidden />
       </button>
       {open && (
+        <div className="pf-more">
+        <p className="pf-bench">Measured with {u.benchmarks.join(', ')}; 100% is the best model.</p>
         <ol className="pf-rank">
           {u.ranking.map((r, i) => {
             const mdl = models[r.model]
@@ -315,6 +317,7 @@ function UseRow({ u, models, open, toggle }: { u: UseCase; models: Record<string
             )
           })}
         </ol>
+        </div>
       )}
     </div>
   )
@@ -322,21 +325,25 @@ function UseRow({ u, models, open, toggle }: { u: UseCase; models: Record<string
 
 // ───────── Every lab's line-up ─────────
 
+const shown = 4
+
 export function Lineups({ data }: { data: Models }) {
+  const [all, setAll] = useState(false)
   // Where a model ranks in the use cases: shown when it is in the top 3.
-  const ranks = new Map<string, { rank: number; use: string }[]>()
+  const ranks = new Map<string, { rank: number; use: UseCase }[]>()
   for (const u of data.useCases)
-    u.ranking.slice(0, 3).forEach((r, i) => ranks.set(r.model, [...(ranks.get(r.model) ?? []), { rank: i + 1, use: u.name }]))
+    u.ranking.slice(0, 3).forEach((r, i) => ranks.set(r.model, [...(ranks.get(r.model) ?? []), { rank: i + 1, use: u }]))
   const best = Math.max(...data.lineups.map((l) => data.models[l.models[0]]?.eci ?? 0))
   const floor = 140
 
   return (
-    <Bucket title="Models by lab" unit="$ per 1M tokens, in / out" className="bucket-labs">
+    <Bucket title="Models by lab" unit="$ per 1M tokens, in / out" className="bucket-labs" id="labs">
       <div className="pm-grid">
-        {data.lineups.map((l) => {
+        {data.lineups.map((l, i) => {
           const mk = maker[l.lab]
           return (
-            <article key={l.lab} className="pm-lab">
+            // Past the first four, a lab waits for "All labs" (on phones every lab is in the row to swipe).
+            <article key={l.lab} className={`pm-lab ${i >= shown && !all ? 'pm-later' : ''}`}>
               <header className="pm-head">
                 <span className="pm-name">
                   <Dot lab={l.lab} />
@@ -362,9 +369,7 @@ export function Lineups({ data }: { data: Models }) {
                         {(tags.length > 0 || mdl.open) && (
                           <span className="pm-tags">
                             {tags.map((t) => (
-                              <span key={t.use} className={`tag ${t.rank === 1 ? 'tag-top' : ''}`}>
-                                #{t.rank} {t.use}
-                              </span>
+                              <UseTag key={t.use.id} rank={t.rank} use={t.use} />
                             ))}
                             {mdl.open && <span className="tag">open</span>}
                           </span>
@@ -378,6 +383,22 @@ export function Lineups({ data }: { data: Models }) {
           )
         })}
       </div>
+      {data.lineups.length > shown && (
+        <button type="button" className="pn-more pm-all" onClick={() => setAll(!all)}>
+          {all ? 'Fewer labs' : `All ${data.lineups.length} labs`}
+        </button>
+      )}
     </Bucket>
+  )
+}
+
+/** "#1" with the use case's icon; its name shows on hover. */
+function UseTag({ rank, use }: { rank: number; use: UseCase | undefined }) {
+  if (!use) return null
+  return (
+    <span className={`tag tag-use ${rank === 1 ? 'tag-top' : ''}`} title={`#${rank} ${use.name}`}>
+      <Icon name={use.id} />#{rank}
+      <span className="tag-name">{use.name}</span>
+    </span>
   )
 }

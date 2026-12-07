@@ -10,7 +10,7 @@ import { apps, checked, levelName, levels, others, type Level as PlanLevel } fro
 import type { Ranked } from './stats'
 import type { Level, Status as StatusData } from './status'
 import type { Quote as QuoteData } from './summarize'
-import { Bucket, Dot, labColor, labLabel, price, shortDate, useSize } from './ui'
+import { Bucket, Dot, Icon, labColor, labLabel, price, shortDate, useSize } from './ui'
 
 const blended = (p: { in: number; out: number }) => (3 * p.in + p.out) / 4
 const eciUrl = 'https://epoch.ai/benchmarks/eci'
@@ -96,7 +96,7 @@ export function Frontier({ data }: { data: Models }) {
   const better = tip && !best.has(tip.name) ? front.find((f) => f.eci! >= tip.eci! && blended(f.price!) <= blended(tip.price!)) : null
 
   return (
-    <Bucket title="Price vs. strength" href={eciUrl} unit="Epoch Capabilities Index · $ per 1M tokens, 3:1 in/out" className="bucket-frontier">
+    <Bucket title="Price vs. strength" href={eciUrl} unit="Index by $ per 1M tokens" className="bucket-frontier" id="price">
       <ul className="pv-legend">
         {labs.map((l) => (
           <li key={l}>
@@ -216,7 +216,10 @@ export function Status({ initial, now }: { initial: StatusData; now: number }) {
                   <Dot lab={s.lab} />
                   {s.name}
                 </span>
-                <span className={`ps-level ps-${level ?? 'none'}`}>{level ? levelText[level] : 'No data'}</span>
+                <span className={`ps-level ps-${level ?? 'none'}`}>
+                  {level && <Icon name={level === 'ok' ? 'ok' : level === 'watch' ? 'watch' : 'alert'} />}
+                  {level ? levelText[level] : 'No data'}
+                </span>
                 {issue && (
                   <span className="ps-issue" suppressHydrationWarning>
                     {issue.name} · {ago(issue.since, now)}
@@ -283,7 +286,7 @@ export function Plans({ ranks }: { ranks: Ranked[] | null }) {
   const top = Math.min(...rows.map((r) => r.rank ?? 999))
 
   return (
-    <Bucket title="Plans" unit={`Prices checked ${shortDate(checked)}`} className="bucket-plans">
+    <Bucket title="Plans" unit={`Checked ${shortDate(checked)}`} className="bucket-plans" id="plans">
       <div className="pb-seg" role="group" aria-label="Price">
         {levels.map((l) => (
           <button type="button" key={l} aria-pressed={level === l} onClick={() => setLevel(l)}>
@@ -313,12 +316,18 @@ export function Plans({ ranks }: { ranks: Ranked[] | null }) {
             </div>
             {features.map((f) => (
               <div key={f.key} className="pp-feat">
-                <span className="pp-label">{f.name}</span>
+                <span className="pp-label">
+                  <Icon name={f.key} />
+                  {f.name}
+                </span>
                 <span className={`pp-value ${p[f.key] ? '' : 'pp-no'}`}>{p[f.key] ?? '–'}</span>
               </div>
             ))}
             <div className="pp-feat">
-              <span className="pp-label">Usage</span>
+              <span className="pp-label">
+                <Icon name="usage" />
+                Usage
+              </span>
               <span className="pp-value">{p.usage}</span>
             </div>
           </article>

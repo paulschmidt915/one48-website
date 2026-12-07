@@ -334,6 +334,7 @@ a.pm-row:hover { background: rgb(255 255 255 / 0.55); }
 .pm-track span { display: block; height: 100%; border-radius: 999px; opacity: 0.85; }
 .pm-ctx { font-size: 0.75rem; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
 .pm-tags { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.pm-later { display: none; }
 
 @media (max-width: 48rem) {
   .pf-head { display: none; }
@@ -350,17 +351,9 @@ a.pm-row:hover { background: rgb(255 255 255 / 0.55); }
 
 /* ───────── Lab news ───────── */
 
-.pn-day + .pn-day { margin-top: 0.6rem; }
-.pn-day h3 {
-  padding: 0.6rem 0 0.35rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  color: var(--muted);
-}
-.pn-day ol { display: grid; margin: 0 -0.6rem; }
-.pn-day li { position: relative; }
-.pn-day li + li::before {
+.pn-list { display: grid; margin: 0 -0.6rem; }
+.pn-list li { position: relative; }
+.pn-list li + li::before {
   content: '';
   position: absolute;
   top: 0;
@@ -403,7 +396,7 @@ a.pm-row:hover { background: rgb(255 255 255 / 0.55); }
   text-wrap: pretty;
 }
 /* New since the last visit: a dot before the lab. */
-.pn-day li[data-new] .pn-lab::before {
+.pn-list li[data-new] .pn-lab::before {
   content: '';
   display: inline-block;
   width: 0.4rem;
@@ -422,8 +415,9 @@ a.pm-row:hover { background: rgb(255 255 255 / 0.55); }
   border-radius: 999px;
   font-size: 0.875rem;
   font-weight: 500;
-  color: var(--color-paper);
-  background: var(--color-ink);
+  color: var(--color-ink);
+  background: rgb(255 255 255 / 0.7);
+  box-shadow: inset 0 0 0 1px rgb(16 19 26 / 0.08);
   cursor: pointer;
   transition: transform 0.3s var(--ease-out), opacity 0.2s ease;
 }
@@ -504,7 +498,6 @@ a.pm-row:hover { background: rgb(255 255 255 / 0.55); }
 }
 .ps-name { display: flex; align-items: center; font-weight: 500; }
 .ps-level { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8125rem; color: var(--soft); }
-.ps-level::before { content: ''; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: currentColor; }
 .ps-ok { color: #1f8a4c; }
 .ps-watch { color: #8a6a00; }
 .ps-degraded { color: #c2550f; }
@@ -562,6 +555,93 @@ a.pm-row:hover { background: rgb(255 255 255 / 0.55); }
 .pp-others { margin-top: 0.75rem; font-size: 0.75rem; color: var(--muted); }
 .pp-others a { color: var(--soft); text-decoration: underline; text-decoration-color: var(--hair); text-underline-offset: 0.18em; }
 .pp-others a:hover { color: var(--color-ink); }
+
+/* ───────── Icons, jump links ───────── */
+
+.icon { flex: none; width: 1em; height: 1em; vertical-align: -0.125em; }
+.pf-name { display: flex; align-items: center; gap: 0.5rem; }
+.pf-name .icon { width: 1.05rem; height: 1.05rem; color: var(--soft); }
+.tag-use { gap: 0.25rem; }
+.tag-use .icon { width: 0.8rem; height: 0.8rem; }
+.tag-name { margin-left: 0.1rem; }
+/* In the line-ups the icon is enough; the name is in the tooltip and in Best for. */
+.pm-tags .tag-name { display: none; }
+.ps-level .icon { width: 0.85rem; height: 0.85rem; stroke-width: 2.2; }
+.pp-label { display: flex; align-items: center; gap: 0.3rem; }
+.pp-label .icon { width: 0.8rem; height: 0.8rem; }
+.pf-more .pf-bench { padding: 0.1rem 0.6rem 0.5rem calc(0.6rem + min(20%, 12.25rem)); }
+
+.pulse-jump {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 5;
+  display: flex;
+  gap: 0.25rem;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 0 0.75rem;
+  padding: 0.25rem;
+  overflow-x: auto;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.55);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.7), 0 8px 24px -14px rgb(16 19 26 / 0.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  scrollbar-width: none;
+}
+.pulse-jump::-webkit-scrollbar { display: none; }
+.pulse-jump a {
+  flex: none;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  color: var(--soft);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.pulse-jump a:hover { color: var(--color-ink); background: rgb(255 255 255 / 0.8); }
+.bucket[id] { scroll-margin-top: 3.75rem; }
+
+/* Phones: wide groups of cards become a row to swipe through. */
+@media (max-width: 40rem) {
+  .pulse-title { margin-bottom: 1.25rem; }
+  .pulse-top { margin-bottom: 2rem; }
+  .pp-grid,
+  .pm-grid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 84%;
+    grid-template-columns: none;
+    grid-template-rows: none;
+    gap: 0.5rem;
+    margin-inline: -1.25rem;
+    padding-inline: 1.25rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.25rem;
+    scrollbar-width: none;
+  }
+  .pp-grid::-webkit-scrollbar,
+  .pm-grid::-webkit-scrollbar { display: none; }
+  .pp-app,
+  .pm-lab { scroll-snap-align: start; }
+  .pm-later { display: block; }
+  .pm-all { display: none; }
+  .pp-app { grid-row: auto; grid-template-rows: none; }
+  .pm-lab { padding: 0.85rem 0.95rem 0.4rem; border-radius: 0.9rem; background: rgb(255 255 255 / 0.45); box-shadow: inset 0 0 0 1px rgb(16 19 26 / 0.05); }
+
+  /* Best for: the three picks one under the other, each on one line. */
+  .pf-line { grid-template-columns: minmax(0, 1fr) 1rem; row-gap: 0.35rem; }
+  .pf-use { grid-column: 1; }
+  .pf-pick {
+    grid-column: 1 / -1;
+    grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: 0.5rem;
+  }
+  .pf-pick .pf-none { grid-column: 2; }
+  .pf-sub { text-align: right; white-space: nowrap; }
+  .pf-more .pf-bench { padding-left: 0.6rem; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .bucket, .pulse-title, .pulse-beat, .pf-rank { animation: none; }

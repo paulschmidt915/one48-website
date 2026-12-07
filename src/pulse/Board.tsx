@@ -3,14 +3,25 @@
 import { useEffect, useMemo, useState } from 'react'
 import RollLink from '@/components/RollLink'
 import type { Post, Pulse } from './data'
-import { ago, dayKey, dayLabel } from './format'
+import { ago } from './format'
 import { Frontier, Plans, Quote, Status } from './Cards'
 import { BestFor, Changes, Lead, Lineups } from './Insights'
 import { labName, labs } from './sources'
 import { leaderboardUrl, type Ranked } from './stats'
 import { Bucket } from './ui'
 
-const step = 24
+/** Posts shown at first, and added per click. */
+const first = 6
+const step = 12
+
+const jumps = [
+  { id: 'leads', name: 'Leaders' },
+  { id: 'best', name: 'Best for' },
+  { id: 'price', name: 'Price' },
+  { id: 'plans', name: 'Plans' },
+  { id: 'labs', name: 'Labs' },
+  { id: 'news', name: 'News' },
+]
 
 export default function Board({ data }: { data: Pulse }) {
   // Times are relative to when the data was gathered until the browser takes over.
@@ -41,6 +52,14 @@ export default function Board({ data }: { data: Pulse }) {
         AI Pulse<span className="pulse-beat" aria-hidden />
       </h1>
 
+      <nav className="pulse-jump" aria-label="Sections">
+        {jumps.map((j) => (
+          <a key={j.id} href={`#${j.id}`}>
+            {j.name}
+          </a>
+        ))}
+      </nav>
+
       <div className="pulse-layout">
         {data.models && (
           <>
@@ -53,9 +72,9 @@ export default function Board({ data }: { data: Pulse }) {
         <Status initial={data.status} now={now} />
         {data.quote && <Quote quote={data.quote} />}
         <Plans ranks={data.leaderboard} />
+        {data.models && <Lineups data={data.models} />}
         <News posts={data.posts} now={now} since={since} />
         <Leaderboard rows={data.leaderboard} />
-        {data.models && <Lineups data={data.models} />}
       </div>
     </main>
   )
@@ -65,25 +84,18 @@ export default function Board({ data }: { data: Pulse }) {
 
 function News({ posts, now, since }: { posts: Post[]; now: number; since: number }) {
   const [lab, setLab] = useState<string | null>(null)
-  const [shown, setShown] = useState(step)
+  const [shown, setShown] = useState(first)
   const present = useMemo(() => labs.filter((l) => posts.some((p) => p.lab === l.id)), [posts])
   const list = lab ? posts.filter((p) => p.lab === lab || p.also?.includes(lab)) : posts
   const visible = list.slice(0, shown)
 
-  const days: { key: string; date: string; posts: Post[] }[] = []
-  for (const p of visible) {
-    const k = dayKey(p.date!)
-    if (days.at(-1)?.key !== k) days.push({ key: k, date: p.date!, posts: [] })
-    days.at(-1)!.posts.push(p)
-  }
-
   const pick = (id: string | null) => {
     setLab(id)
-    setShown(step)
+    setShown(first)
   }
 
   return (
-    <Bucket title="Lab news" className="bucket-news">
+    <Bucket title="Lab news" className="bucket-news" id="news">
       <div className="pn-labs" role="group" aria-label="Lab">
         <button type="button" aria-pressed={lab === null} onClick={() => pick(null)}>
           All
@@ -95,11 +107,8 @@ function News({ posts, now, since }: { posts: Post[]; now: number; since: number
         ))}
       </div>
 
-      {days.map((d) => (
-        <div key={d.key} className="pn-day">
-          <h3 suppressHydrationWarning>{dayLabel(d.date, now)}</h3>
-          <ol>
-            {d.posts.map((p) => (
+      <ol className="pn-list">
+            {visible.map((p) => (
               <li key={p.id} data-new={(since > 0 && Date.parse(p.date!) > since) || undefined}>
                 <a href={p.url} target="_blank" rel="noopener noreferrer" className="pn-post">
                   <span className="pn-meta">
@@ -114,9 +123,7 @@ function News({ posts, now, since }: { posts: Post[]; now: number; since: number
                 </a>
               </li>
             ))}
-          </ol>
-        </div>
-      ))}
+      </ol>
 
       {list.length > shown && (
         <button type="button" className="pn-more" onClick={() => setShown(shown + step)}>
