@@ -20,11 +20,15 @@ Eine Seite für alle, ohne Einstellungen, nach **Show, don't tell**: kein Einlei
 | **Who leads** | Welches Lab gerade vorn liegt, und als Treppenlinie die beste Punktzahl jedes Labs im letzten Jahr (Anthropic, Google, OpenAI, Meta und das beste Open-Weights-Modell). Jede Stufe ist ein neues Rekordmodell; Hover zeigt, wer an dem Tag wo stand. | Epoch Capabilities Index |
 | **Changes** | Was sich an den Modellen geändert hat, neueste zuerst: neue Modelle, die in die Top 5 kamen oder in einem Use Case Platz 1 übernommen haben; die großen Nachrichten (neues Frontier-Modell, Lab hält Modelle zurück, Preis- oder Abo-Änderung) mit einer Schlagzeile der KI; darunter Modelle, die in den nächsten 60 Tagen abgeschaltet werden. | Epoch, Lab news, OpenRouter (`expiration_date`) |
 | **Best for** | Pro Use Case das beste Modell, das günstigste innerhalb von 10 % des besten, und das beste Open-Weights-Modell. Aufklappen zeigt die Top 8. | Epoch-Benchmarks, OpenRouter-Preise |
+| **Price vs. strength** | Alle aktuellen Modelle nach Preis (gemischt 3:1 Input/Output, logarithmisch) und Capabilities Index. Die Treppenlinie ist die Effizienzgrenze: das stärkste Modell für jedes Budget. Hover zeigt bei Modellen unter der Linie, welches Modell gleich stark und billiger ist. | Epoch, OpenRouter |
+| **Status** | Ob ChatGPT, Claude, Gemini API und Mistral gerade funktionieren, mit offenen Störungen. Die Seite fragt alle 3 Minuten nach (`/api/pulse/status`, eine Minute geteilt). | Statusseiten der Anbieter, für Gemini Google Cloud |
+| **Quote of the week** | Ein Satz aus dem neuesten CEO-Essay, den eine KI aussucht. Er wird nur gezeigt, wenn er wörtlich so im Essay steht. | Essays von Amodei und Altman |
+| **Plans** | ChatGPT, Claude, Gemini und Grok zum selben Preis (Free, ~$20, $100, $200): stärkstes Modell mit seinem Rang, Deep Research, Agent, Coding, Bild, Video, Nutzung. Darunter die übrigen Apps in einer Zeile. | Von Hand gepflegt in `src/pulse/plans.ts` |
 | **Models by lab** | Pro Lab die aktuelle Modellreihe, vom stärksten zum günstigsten, mit Preis, Kontextlänge und den Use Cases, in denen ein Modell in den Top 3 ist. Dazu der Link zur Chat-App des Labs (für die Abo-Frage). | Epoch, OpenRouter |
 | **Lab news** | Beiträge der Labs und die Essays ihrer CEOs (Dario Amodei, Sam Altman), neueste zuerst; zu jedem 2–3 Sätze von einem KI-Modell. Nur was die Modelle betrifft. | Feeds und News-Seiten |
 | **Leaderboard** | Top 10 nach dem Epoch Capabilities Index, umschaltbar auf Open Weights. | Epoch |
 
-Die Papers sind rausgeflogen: Sie helfen bei keiner der drei Entscheidungen.
+Die Papers sind rausgeflogen: Sie helfen bei keiner der drei Entscheidungen. Die Seite ist für alle gleich, ohne Einstellungen oder eigenes Zusammenstellen.
 
 ## Wie die Empfehlungen entstehen (`src/pulse/models.ts`)
 
@@ -88,13 +92,16 @@ haben keinen eigenen Blog mit Feed.
 - `src/pulse/models.ts`: Use Cases, Modellreihen, Verlauf und Änderungen; `makers.ts`: die Labs mit Farben und Apps
 - `src/pulse/feeds.ts`, `sources.ts`, `summarize.ts`: Lab news
 - `src/pulse/stats.ts`: Leaderboard; `http.ts`: Abruf und CSV
-- `src/pulse/Board.tsx`, `Insights.tsx`, `ui.tsx`, `src/app/pulse/pulse.css`: Oberfläche
+- `src/pulse/status.ts` und `src/app/api/pulse/status/route.ts`: Status; `plans.ts`: Abos
+- `src/pulse/Board.tsx`, `Insights.tsx`, `Cards.tsx`, `ui.tsx`, `src/app/pulse/pulse.css`: Oberfläche
 
 Fällt eine Quelle aus, fehlt nur ihr Teil: ohne OpenRouter keine Preise, ohne Benchmarks keine Use Cases.
 
 ## Offen
 
-- **Abo-Preise:** Die Seite zeigt, welches Lab wofür vorn liegt, und verlinkt die Chat-App. Die Preise der
-  Abos (ChatGPT Plus, Claude Pro, Gemini …) gibt es in keiner Datenquelle; sie müssten von Hand gepflegt werden.
+- **Abos pflegen:** `src/pulse/plans.ts` ist von Hand gepflegt (Stand im Feld `checked`). Die Anbieter ändern
+  Pläne alle paar Monate; bei jeder großen Abo-News die Datei prüfen. Unsicher beim ersten Stand (7. 12. 2026):
+  welche GPT-Modelle in Plus und Pro stecken (OpenAI benennt sie auf jeder Seite anders) und welche Grok-Modelle
+  im Free-Tier laufen.
 - **Schreiben, lange Dokumente, Bild/Video:** Dafür hat Epoch keine Messungen der aktuellen Modelle.
-- xAI und LMArena blocken automatische Abrufe.
+- xAI und LMArena blocken automatische Abrufe (auch die xAI-Statusseite).

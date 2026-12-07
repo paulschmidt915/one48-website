@@ -16,6 +16,8 @@ export type FeedSource = {
   postDates?: boolean
   /** The lab in ./makers.ts the source speaks for (its colour on the page). */
   maker?: string
+  /** For a person's own essays: their role, shown with their quote of the week. */
+  role?: string
 }
 
 export const labs: FeedSource[] = [
@@ -39,8 +41,9 @@ export const labs: FeedSource[] = [
     link: /^\/(?:post|essay)\/[a-z0-9-]+$/,
     postDates: true,
     maker: 'anthropic',
+    role: 'CEO, Anthropic',
   },
-  { id: 'altman', name: 'Sam Altman', home: 'https://blog.samaltman.com', kind: 'atom', url: 'https://blog.samaltman.com/posts.atom', maker: 'openai' },
+  { id: 'altman', name: 'Sam Altman', home: 'https://blog.samaltman.com', kind: 'atom', url: 'https://blog.samaltman.com/posts.atom', maker: 'openai', role: 'CEO, OpenAI' },
   { id: 'deepmind', name: 'Google DeepMind', home: 'https://deepmind.google/blog/', kind: 'rss', url: 'https://deepmind.google/blog/rss.xml', maker: 'google' },
   { id: 'google', name: 'Google', home: 'https://blog.google/technology/ai/', kind: 'rss', url: 'https://blog.google/technology/ai/rss/', maker: 'google' },
   {
@@ -74,4 +77,5 @@ export const labs: FeedSource[] = [
 ]
 
 export const labName: Record<string, string> = Object.fromEntries(labs.map((l) => [l.id, l.name]))
+export const people = labs.filter((l) => l.role)
 export const labMaker: Record<string, string | null> = Object.fromEntries(labs.map((l) => [l.id, l.maker ?? null]))

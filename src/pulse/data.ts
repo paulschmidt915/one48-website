@@ -1,10 +1,11 @@
 // Everything the page needs, gathered on the server and cached with the page (see app/pulse/page.tsx).
 
 import { fetchFeed } from './feeds'
-import { labs } from './sources'
+import { labs, people } from './sources'
 import { fetchModels, type Models } from './models'
 import { fetchLeaderboard, type Ranked } from './stats'
-import { summarize } from './summarize'
+import { fetchStatus, type Status } from './status'
+import { quoteOfTheWeek, summarize, type Quote } from './summarize'
 
 export type Post = {
   id: string
@@ -19,13 +20,21 @@ export type Post = {
   headline?: string
 }
 
-export type Pulse = { at: string; posts: Post[]; models: Models | null; leaderboard: Ranked[] | null }
+export type Pulse = {
+  at: string
+  posts: Post[]
+  models: Models | null
+  leaderboard: Ranked[] | null
+  quote: Quote | null
+  /** As the page was built; the page asks for a fresh one when it opens. */
+  status: Status
+}
 
 /** Posts older than this are not shown. */
 const maxAge = 45 * 86400_000
 
 export async function getPulse(): Promise<Pulse> {
-  const [results, models, leaderboard] = await Promise.all([Promise.all(labs.map(fetchFeed)), fetchModels(), fetchLeaderboard()])
+  const [results, models, leaderboard, status] = await Promise.all([Promise.all(labs.map(fetchFeed)), fetchModels(), fetchLeaderboard(), fetchStatus(1800)])
   const now = Date.now()
   const items = results.flatMap((r) => r.items).filter((i) => i.date && now - Date.parse(i.date) < maxAge)
   const notes = await summarize(items)
@@ -56,5 +65,16 @@ export async function getPulse(): Promise<Pulse> {
       ...(also.has(i.id) ? { also: [...also.get(i.id)!] } : {}),
     }))
 
-  return { at: new Date().toISOString(), posts, models, leaderboard }
+  // The newest essays by the CEOs, for the quote of the week.
+  // (An essay folded into the lab's own post about the same story still counts.)
+  const essays = items
+    .filter((i) => people.some((s) => s.id === i.source) && notes[i.id]?.keep !== false)
+    .sort((a, b) => b.date!.localeCompare(a.date!))
+    .map((i) => {
+      const s = people.find((x) => x.id === i.source)!
+      return { id: i.id, url: i.url, date: i.date!, who: s.name, role: s.role!, lab: s.maker ?? null }
+    })
+  const quote = await quoteOfTheWeek(essays)
+
+  return { at: new Date().toISOString(), posts, models, leaderboard, quote, status }
 }

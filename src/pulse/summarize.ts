@@ -157,3 +157,56 @@ export async function summarize(items: Item[]): Promise<Record<string, Note>> {
   }
   return notes
 }
+
+// ───────── Quote of the week: one sentence from a CEO's essay ─────────
+
+export type Quote = { text: string; who: string; role: string; lab: string | null; url: string; date: string }
+
+const quoteInstructions = `You pick the quote of the week for AI Pulse, a page for people who decide which AI model to use and which provider to pay for.
+
+From the essay below, pick the one sentence that a reader of that page would most want to know: a decision about the author's models (what gets released, held back, delayed or limited, and why), or else the author's clearest claim about where the models are going. Copy it exactly as written, word for word, without changing or shortening it. It must be at most 35 words; if every fitting sentence is longer, pick the best one that is not. Return an empty string if the essay has no such sentence.`
+
+const quoteKey = (id: string) => `q3:${crypto.createHash('sha256').update(id).digest('base64url').slice(0, 22)}`
+const squash = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[‘’`]/g, "'")
+    .replace(/[“”]/g, '"')
+    .replace(/[–—]/g, '-')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+/** The quote from the newest of these essays that has one. Quotes are kept per post, like the notes. */
+export async function quoteOfTheWeek(essays: { id: string; url: string; date: string; who: string; role: string; lab: string | null }[]): Promise<Quote | null> {
+  const cache = getCache({ namespace: 'pulse' })
+  const client = process.env.OPENAI_API_KEY ? new OpenAI({ timeout: 60_000, maxRetries: 1 }) : null
+  for (const e of essays.slice(0, 3)) {
+    // A miss is undefined or null, depending on the cache.
+    let text = (await cache.get(quoteKey(e.id)).catch(() => null)) as string | null | undefined
+    if (typeof text !== 'string') {
+      if (!client) continue
+      const body = await fetchArticle(e.url, 12000)
+      if (body.length < 300) continue
+      try {
+        const res = await client.responses.create({
+          model,
+          instructions: quoteInstructions,
+          input: body,
+          reasoning: { effort: 'low' },
+          max_output_tokens: 1500,
+          text: { format: { type: 'json_schema', name: 'pulse_quote', strict: true, schema: { type: 'object', additionalProperties: false, required: ['quote'], properties: { quote: { type: 'string' } } } } },
+        })
+        const q = (JSON.parse(res.output_text) as { quote: string }).quote.trim().replace(/^["“]|["”]$/g, '')
+        // Only words the author really wrote: the sentence must be found in the essay as it is.
+        text = q && squash(body).includes(squash(q)) && q.split(/\s+/).length <= 40 ? q : ''
+        if (q && !text) console.warn(`[pulse] quote not used (not verbatim or too long): ${q.slice(0, 80)}`)
+        await cache.set(quoteKey(e.id), text, { ttl, name: 'pulse-quote' }).catch(() => undefined)
+      } catch (err) {
+        console.warn('[pulse] quote failed:', err instanceof Error ? err.message : err)
+        continue
+      }
+    }
+    if (text) return { text, who: e.who, role: e.role, lab: e.lab, url: e.url, date: e.date }
+  }
+  return null
+}

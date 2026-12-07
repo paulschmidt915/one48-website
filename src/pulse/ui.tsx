@@ -1,5 +1,6 @@
 // Small pieces shared by the buckets.
 
+import { useEffect, useRef, useState } from 'react'
 import { maker, openLine } from './makers'
 
 export function Bucket({
@@ -55,3 +56,18 @@ export const tokens = (n: number | null) =>
 
 const short = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/Vienna' })
 export const shortDate = (iso: string) => short.format(new Date(iso))
+
+/** An element's size, kept up to date: charts draw to the space they get. */
+export function useSize<T extends HTMLElement>() {
+  const ref = useRef<T>(null)
+  const [size, setSize] = useState({ w: 0, h: 0 })
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const ro = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  return [ref, size] as const
+}
+

@@ -23,7 +23,7 @@ export const makers: Maker[] = [
   { id: 'qwen', name: 'Qwen', orgs: ['Alibaba'], router: 'qwen', app: 'Qwen Chat', appUrl: 'https://chat.qwen.ai', color: null },
   { id: 'deepseek', name: 'DeepSeek', orgs: ['DeepSeek'], router: 'deepseek', app: 'DeepSeek', appUrl: 'https://chat.deepseek.com', color: null },
   { id: 'moonshot', name: 'Moonshot', orgs: ['Moonshot'], router: 'moonshotai', app: 'Kimi', appUrl: 'https://www.kimi.com', color: null },
-  { id: 'mistral', name: 'Mistral', orgs: ['Mistral AI'], router: 'mistralai', app: 'Le Chat', appUrl: 'https://chat.mistral.ai', color: null },
+  { id: 'mistral', name: 'Mistral', orgs: ['Mistral AI'], router: 'mistralai', app: 'Vibe', appUrl: 'https://chat.mistral.ai', color: null },
   { id: 'zai', name: 'Z.ai', orgs: ['Z.ai (Zhipu AI)'], router: 'z-ai', app: 'Z.ai', appUrl: 'https://chat.z.ai', color: null },
 ]
 

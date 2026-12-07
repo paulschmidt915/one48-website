@@ -53,6 +53,8 @@ export type Models = {
   /** Per lab, its current models from strongest to cheapest: none is both weaker and dearer than another. */
   lineups: { lab: string; models: string[] }[]
   moves: Move[]
+  /** Every current model with a price and a Capabilities Index, and the ones no model beats on both. */
+  frontier: { models: string[]; best: string[] }
 }
 
 // ───────── Use cases and the benchmarks that measure them ─────────
@@ -296,6 +298,15 @@ export function build(eci: Ranked[], bench: Awaited<ReturnType<typeof benchmarks
     .filter((l) => l.models.length)
     .sort((a, b) => models[b.models[0]].eci! - models[a.models[0]].eci!)
 
+  // Price against strength: a model is on the frontier when nothing is both cheaper and stronger.
+  const priced = Object.values(models)
+    .filter((x) => x.eci !== null && x.price && blended(x.price) > 0 && live(x, now))
+    .sort((a, b) => blended(a.price!) - blended(b.price!) || b.eci! - a.eci!)
+  const best: string[] = []
+  let top = -Infinity
+  for (const x of priced) if (x.eci! > top) best.push(x.name), (top = x.eci!)
+  const frontier = { models: priced.map((x) => x.name), best }
+
   // What changed: a new #1 overall or per use case, a new model in the top 5, shutdowns coming up.
   const news = new Map<string, Move & { kind: 'model' }>()
   const note = (model: string, date: string) => {
@@ -356,6 +367,7 @@ export function build(eci: Ranked[], bench: Awaited<ReturnType<typeof benchmarks
   for (const l of lineups) for (const n of l.models) used.add(n)
   for (const m of moves) if (m.kind === 'model') used.add(m.model)
   if (leader) used.add(leader)
+  for (const n of frontier.models) used.add(n)
 
   return {
     models: Object.fromEntries([...used].filter((n) => models[n]).map((n) => [n, models[n]])),
@@ -364,10 +376,11 @@ export function build(eci: Ranked[], bench: Awaited<ReturnType<typeof benchmarks
     useCases,
     lineups,
     moves,
+    frontier,
   }
 }
 
-const cacheKey = 'pulse:models:v3'
+const cacheKey = 'pulse:models:v4'
 
 export async function fetchModels(): Promise<Models | null> {
   const cache = getCache()

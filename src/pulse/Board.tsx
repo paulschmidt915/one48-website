@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import RollLink from '@/components/RollLink'
 import type { Post, Pulse } from './data'
 import { ago, dayKey, dayLabel } from './format'
+import { Frontier, Plans, Quote, Status } from './Cards'
 import { BestFor, Changes, Lead, Lineups } from './Insights'
 import { labName, labs } from './sources'
 import { leaderboardUrl, type Ranked } from './stats'
@@ -46,8 +47,12 @@ export default function Board({ data }: { data: Pulse }) {
             <Lead data={data.models} now={now} />
             <Changes data={data.models} posts={data.posts} now={now} />
             <BestFor data={data.models} />
+            <Frontier data={data.models} />
           </>
         )}
+        <Status initial={data.status} now={now} />
+        {data.quote && <Quote quote={data.quote} />}
+        <Plans ranks={data.leaderboard} />
         <News posts={data.posts} now={now} since={since} />
         <Leaderboard rows={data.leaderboard} />
         {data.models && <Lineups data={data.models} />}

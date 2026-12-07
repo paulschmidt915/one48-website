@@ -2,12 +2,12 @@
 
 // Who leads, what changed, which model for which job, and every lab's line-up.
 
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { maker } from './makers'
 import type { Post } from './data'
 import type { Line, Model, Models, Move, UseCase } from './models'
 import { labMaker, labName } from './sources'
-import { Bucket, Dot, labColor, labLabel, price, shortDate, tokens } from './ui'
+import { Bucket, Dot, labColor, labLabel, price, shortDate, tokens, useSize } from './ui'
 
 const eciUrl = 'https://epoch.ai/benchmarks/eci'
 const benchUrl = 'https://epoch.ai/benchmarks'
@@ -34,19 +34,6 @@ export function Lead({ data, now }: { data: Models; now: number }) {
       <Chart lines={data.history} models={data.models} now={now} />
     </Bucket>
   )
-}
-
-function useSize<T extends HTMLElement>() {
-  const ref = useRef<T>(null)
-  const [size, setSize] = useState({ w: 0, h: 0 })
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const ro = new ResizeObserver(([e]) => setSize({ w: e.contentRect.width, h: e.contentRect.height }))
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
-  return [ref, size] as const
 }
 
 const month = new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' })

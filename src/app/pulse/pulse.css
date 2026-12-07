@@ -47,11 +47,16 @@
   align-items: start;
 }
 .bucket-best,
+.bucket-plans,
 .bucket-labs { grid-column: 1 / -1; }
 .bucket-lead,
-.bucket-changes { align-self: stretch; }
+.bucket-changes,
+.bucket-frontier { align-self: stretch; }
+/* The price chart stands beside status and quote, one above the other. */
+.bucket-frontier { grid-row: span 2; }
 @media (max-width: 62rem) {
   .pulse-layout { grid-template-columns: minmax(0, 1fr); }
+  .bucket-frontier { grid-row: auto; }
 }
 
 /* ───────── Buckets: glass panels like the project tiles ───────── */
@@ -464,6 +469,99 @@ a.pm-row:hover { background: rgb(255 255 255 / 0.55); }
   background: #2a78d6;
   box-shadow: 0 0 0 2px rgb(255 255 255 / 0.9);
 }
+
+
+/* ───────── Price vs. strength ───────── */
+
+.bucket-frontier { --pv-surface: #f7f8fa; display: flex; flex-direction: column; }
+.pv-legend { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; margin: -0.2rem 0 0.6rem; font-size: 0.75rem; color: var(--soft); }
+.pv-legend li { display: inline-flex; align-items: center; }
+.pv-legend .dot { margin-right: 0.35rem; }
+.pv-ring { width: 0.55rem; height: 0.55rem; margin-right: 0.35rem; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--soft); }
+.pv-chart { position: relative; flex: 1 1 auto; min-height: 340px; touch-action: pan-y; }
+.pv-chart svg { position: absolute; inset: 0; display: block; overflow: visible; }
+@media (max-width: 40rem) {
+  .pv-chart { min-height: 280px; }
+}
+.pv-line { fill: none; stroke: rgb(16 19 26 / 0.42); stroke-width: 1.5; stroke-linejoin: round; }
+.pv-label { font-size: 11px; font-weight: 500; fill: var(--color-ink); paint-order: stroke; stroke: var(--pv-surface); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.pv-tip { min-width: 12rem; gap: 0.15rem; }
+.pv-tip-name { display: flex; align-items: center; font-weight: 600; }
+.pv-tip-row { color: var(--soft); font-variant-numeric: tabular-nums; }
+.pv-tip-on { color: var(--color-ink); font-weight: 500; }
+
+/* ───────── Status ───────── */
+
+.ps-list { display: grid; }
+.ps-list li + li { border-top: 1px solid var(--hair); }
+.ps-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.15rem 0.75rem;
+  padding: 0.55rem 0;
+  font-size: 0.875rem;
+}
+.ps-name { display: flex; align-items: center; font-weight: 500; }
+.ps-level { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8125rem; color: var(--soft); }
+.ps-level::before { content: ''; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: currentColor; }
+.ps-ok { color: #1f8a4c; }
+.ps-watch { color: #8a6a00; }
+.ps-degraded { color: #c2550f; }
+.ps-down { color: #c42b3c; }
+.ps-none { color: var(--muted); }
+.ps-issue { grid-column: 1 / -1; padding-left: 0.95rem; font-size: 0.75rem; line-height: 1.35; color: var(--muted); }
+.ps-row:hover .ps-name { text-decoration: underline; text-underline-offset: 0.18em; }
+.ps-at { margin-top: 0.4rem; font-size: 0.6875rem; color: var(--muted); }
+
+/* ───────── Quote of the week ───────── */
+
+.pq { display: grid; gap: 0.85rem; }
+.pq-text { font-size: 1.125rem; line-height: 1.4; letter-spacing: -0.012em; text-wrap: pretty; }
+.pq-text a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+.pq-who { display: flex; align-items: baseline; font-size: 0.8125rem; font-weight: 500; }
+.pq-role { display: block; font-weight: 400; color: var(--muted); }
+
+
+/* ───────── Plans: the same price at every app, side by side ───────── */
+
+.pp-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+@media (max-width: 62rem) {
+  .pp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 34rem) {
+  .pp-grid { grid-template-columns: minmax(0, 1fr); }
+}
+/* Rows line up across the apps. */
+.pp-app {
+  display: grid;
+  grid-row: span 8;
+  grid-template-rows: subgrid;
+  gap: 0;
+  padding: 0.85rem 0.95rem 0.6rem;
+  border-radius: 0.9rem;
+  background: rgb(255 255 255 / 0.45);
+  box-shadow: inset 0 0 0 1px rgb(16 19 26 / 0.05);
+}
+.pp-head { display: grid; gap: 0.15rem; padding-bottom: 0.6rem; }
+.pp-name { display: flex; align-items: center; font-weight: 600; font-size: 0.9375rem; }
+.pp-name:hover { text-decoration: underline; text-underline-offset: 0.18em; }
+.pp-plan { margin-left: 0.35rem; font-weight: 400; color: var(--muted); }
+.pp-price { font-size: 1.5rem; font-weight: 500; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.pp-per { font-size: 0.75rem; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+.pp-model,
+.pp-feat { display: grid; align-content: start; gap: 0.05rem; padding: 0.4rem 0; border-top: 1px solid var(--hair); font-size: 0.8125rem; }
+.pp-label { font-size: 0.6875rem; color: var(--muted); }
+.pp-value { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; line-height: 1.3; }
+.pp-model .pp-value { font-weight: 600; }
+.pp-no { color: var(--muted); }
+.pp-others { margin-top: 0.75rem; font-size: 0.75rem; color: var(--muted); }
+.pp-others a { color: var(--soft); text-decoration: underline; text-decoration-color: var(--hair); text-underline-offset: 0.18em; }
+.pp-others a:hover { color: var(--color-ink); }
 
 @media (prefers-reduced-motion: reduce) {
   .bucket, .pulse-title, .pulse-beat, .pf-rank { animation: none; }
