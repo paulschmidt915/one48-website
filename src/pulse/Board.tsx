@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import RollLink from '@/components/RollLink'
 import type { Post, Pulse } from './data'
 import { ago } from './format'
@@ -110,7 +110,8 @@ function News({ posts, now, since }: { posts: Post[]; now: number; since: number
       <ol className="pn-list">
             {visible.map((p) => (
               <li key={p.id} data-new={(since > 0 && Date.parse(p.date!) > since) || undefined}>
-                <a href={p.url} target="_blank" rel="noopener noreferrer" className="pn-post">
+                <div className="pn-post">
+                <a href={p.url} target="_blank" rel="noopener noreferrer" className="pn-link">
                   <span className="pn-meta">
                     <span className="pn-lab">{labName[p.lab]}</span>
                     {p.also && <span className="pn-also">+ {p.also.map((a) => labName[a]).join(', ')}</span>}
@@ -119,8 +120,9 @@ function News({ posts, now, since }: { posts: Post[]; now: number; since: number
                     </time>
                   </span>
                   <span className="pn-title">{p.title}</span>
-                  {p.summary && <span className="pn-summary">{p.summary}</span>}
                 </a>
+                {p.summary && <Summary text={p.summary} />}
+                </div>
               </li>
             ))}
       </ol>
@@ -131,6 +133,36 @@ function News({ posts, now, since }: { posts: Post[]; now: number; since: number
         </button>
       )}
     </Bucket>
+  )
+}
+
+/** Three lines of the summary; a tap shows the rest. */
+function Summary({ text }: { text: string }) {
+  const ref = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
+  const [long, setLong] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    // Measured only while cut: the text is long when it does not fit in three lines.
+    const check = () => el.getAttribute('aria-expanded') !== 'true' && setLong(el.scrollHeight > el.clientHeight + 1)
+    check()
+    const ro = new ResizeObserver(check)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const can = long || open
+  return (
+    <button
+      ref={ref}
+      type="button"
+      className={`pn-summary ${open ? 'is-open' : ''} ${can ? 'is-long' : ''}`}
+      aria-expanded={can ? open : undefined}
+      tabIndex={can ? 0 : -1}
+      onClick={() => can && setOpen(!open)}
+    >
+      {text}
+    </button>
   )
 }
 
