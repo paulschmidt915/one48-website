@@ -451,6 +451,35 @@ html:has(.sv-root) body {
 @media (min-width: 431px) {
   .sv-app { max-height: 920px; align-self: center; }
 }
+
+/* ---- Laptop and desktop: brand panel on the left, the chat as a card on the right ---- */
+.sv-side { display: none; }
+@media (min-width: 900px) and (min-height: 560px) {
+  html:has(.sv-root),
+  html:has(.sv-root) body { background: #f2eee3; }
+  .sv-root { background: #f2eee3; align-items: center; justify-content: center; gap: clamp(48px, 7vw, 112px); padding: 24px 40px; }
+  .sv-side { display: block; flex: none; width: min(420px, 34vw); }
+  .sv-side-mark { width: 48px; height: 48px; border-radius: 14px; display: block; margin-bottom: 32px; }
+  .sv-side-title { margin: 0; font-family: var(--serif); font-weight: 500; font-size: clamp(2.25rem, 3.4vw, 3.25rem); line-height: 1.08; letter-spacing: -0.01em; }
+  .sv-side-lead { margin: 20px 0 0; max-width: 360px; font-size: 1.0625rem; line-height: 1.55; color: var(--muted); }
+  .sv-app {
+    flex: none;
+    width: 500px;
+    max-width: 500px;
+    height: min(840px, calc(100dvh - 48px));
+    max-height: none;
+    border-radius: 36px;
+    background: var(--creme);
+    box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.06), 0 30px 80px -24px rgba(17, 17, 17, 0.22);
+  }
+  .sv-head { display: none; }
+  .sv-app .sv-header { padding: 8px 14px 0 18px; }
+  .sv-thread { padding: 8px 24px 20px; }
+}
+@media (min-width: 900px) and (max-width: 1099px) and (min-height: 560px) {
+  .sv-side { width: 300px; }
+  .sv-root { gap: 40px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .sv-slide { animation: none; }
   .sv-root *, .sv-root *::before, .sv-root *::after { transition: none !important; scroll-behavior: auto !important; }

@@ -169,6 +169,12 @@ export default function Survey() {
 
   return (
     <div className="sv-root">
+      <aside className="sv-side">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="sv-side-mark" src="/survey/app-icon.svg" alt="" width={48} height={48} />
+        <p className="sv-side-title">{t(COPY.welcome.title, lang)}</p>
+        <p className="sv-side-lead">{t(COPY.welcome.lead, lang)}</p>
+      </aside>
       <div className="sv-app" ref={appRef}>
         <header className="sv-header">
           <div className="sv-header-side">
