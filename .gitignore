@@ -43,3 +43,9 @@ next-env.d.ts
 
 # one-off mailings: recipient lists stay on this machine
 /private/
+
+# survey: local dev store, analysis output and Python venv
+.survey-dev/
+survey/out/
+survey/.venv/
+firestore-debug.log

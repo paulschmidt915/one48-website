@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" fill="none" stroke="#111111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <!-- ground -->
+  <path d="M20 170 C44 162, 66 174, 92 167 S140 159, 162 167 S178 172, 184 167"/>
+  <!-- ring under the tip -->
+  <path d="M73 153 C72 145, 126 143, 128 151 C129 160, 75 162, 73 153 Z"/>
+  <!-- dotted route -->
+  <path d="M28 184 C48 177, 60 186, 78 179 S96 171, 99 162" stroke-dasharray="1 7"/>
+  <!-- pin -->
+  <path d="M100 151 C100 151, 57 107, 59 75 C60 49, 79 29, 101 29 C123 30, 142 49, 141 76 C140 107, 100 151, 100 151 Z"/>
+  <circle cx="100" cy="74" r="25"/>
+  <!-- compass needle -->
+  <path d="M112 61 L104 78 L88 87 L96 70 Z"/>
+  <path d="M96 70 L104 78"/>
+  <!-- loose marks -->
+  <path d="M156 44 L165 36"/>
+  <path d="M162 61 L172 59"/>
+  <path d="M38 50 L31 43"/>
+  <circle cx="165" cy="105" r="3"/>
+</svg>

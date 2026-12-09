@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" fill="none" stroke="#111111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+  <!-- folded map -->
+  <path d="M22 150 C40 142, 58 156, 78 148 S118 138, 140 150 S170 158, 182 148 L176 182 C160 190, 140 178, 120 184 S82 190, 62 182 S36 176, 26 184 Z"/>
+  <path d="M78 148 L70 182"/>
+  <path d="M140 150 L132 184"/>
+  <!-- dotted route -->
+  <path d="M44 166 C60 160, 70 170, 86 164 S108 158, 126 166" stroke-dasharray="1 7"/>
+  <!-- pin -->
+  <path d="M100 138 C100 138, 58 96, 60 66 C61 41, 80 22, 101 22 C122 23, 141 42, 140 67 C139 97, 100 138, 100 138 Z"/>
+  <circle cx="100" cy="66" r="24"/>
+  <!-- check -->
+  <path d="M88 67 L97 76 L113 57"/>
+  <!-- loose marks -->
+  <path d="M158 40 L166 32"/>
+  <path d="M36 44 L30 38"/>
+  <circle cx="168" cy="92" r="3"/>
+</svg>

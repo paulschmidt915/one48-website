@@ -1,0 +1,95 @@
+rules_version = '2';
+
+// Bucketlist survey (project one48-4b962). The website's server talks to Firestore like an anonymous
+// browser, so these rules are the only protection: nothing can be read (except the public aggregate),
+// responses can be created and extended in a fixed shape, and everything else is denied.
+// The document id of a response is its secret token (32 hex characters, made by the server).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---- Responses ----------------------------------------------------------------------------------
+
+    match /survey_responses/{token} {
+      function tokenOk() {
+        return token.matches('[0-9a-f]{32}');
+      }
+
+      function validCreate() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['v', 'lang', 'src', 'dev', 'arm', 'createdAt', 'consentAt', 'updatedAt',
+                                 'screen', 'done', 'extra', 'answers', 'ms', 'order'])
+          && d.keys().hasAll(['v', 'lang', 'src', 'dev', 'arm', 'createdAt', 'consentAt', 'updatedAt',
+                              'screen', 'done', 'extra', 'answers', 'ms', 'order'])
+          && d.v is int
+          && d.lang in ['en', 'de']
+          && d.src is string && d.src.size() <= 24
+          && d.dev in ['ios', 'android', 'desktop', 'other']
+          && d.arm in ['199', '299', '499']
+          && d.createdAt == request.time
+          && d.consentAt == request.time
+          && d.updatedAt == request.time
+          && d.screen is string && d.screen.size() <= 24
+          && d.done == false
+          && d.extra is bool
+          && d.answers is map && d.answers.size() <= 60
+          && d.ms is map && d.ms.size() <= 60
+          && d.order is map && d.order.size() <= 60;
+      }
+
+      function validUpdate() {
+        let d = request.resource.data;
+        let old = resource.data;
+        let changed = d.diff(old).affectedKeys();
+        return changed.hasOnly(['screen', 'done', 'doneAt', 'extra', 'answers', 'ms', 'order', 'updatedAt'])
+          && d.updatedAt == request.time
+          && d.arm == old.arm
+          && d.lang == old.lang
+          && d.src == old.src
+          && d.createdAt == old.createdAt
+          && d.screen is string && d.screen.size() <= 24
+          && d.done is bool
+          && !(old.done == true && d.done != true)
+          && (!changed.hasAny(['doneAt']) || d.doneAt == request.time)
+          && d.extra is bool
+          && d.answers is map && d.answers.size() <= 60
+          && d.ms is map && d.ms.size() <= 60
+          && d.order is map && d.order.size() <= 60;
+      }
+
+      allow read: if false;
+      allow create: if tokenOk() && validCreate();
+      allow update: if resource != null && validUpdate();
+      allow delete: if tokenOk();
+    }
+
+    // ---- Beta waitlist (e-mail addresses, never linked to a response) ---------------------------------
+
+    match /survey_waitlist/{id} {
+      allow read, update, delete: if false;
+      allow create: if request.resource.data.keys().hasOnly(['email', 'lang', 'src', 'createdAt'])
+        && request.resource.data.keys().hasAll(['email', 'lang', 'src', 'createdAt'])
+        && request.resource.data.email is string
+        && request.resource.data.email.size() >= 5
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.email.matches('.*@.*')
+        && request.resource.data.lang in ['en', 'de']
+        && request.resource.data.src is string
+        && request.resource.data.src.size() <= 24
+        && request.resource.data.createdAt == request.time;
+    }
+
+    // ---- Public aggregate (written only with admin rights by survey/stats.mjs) -----------------------
+
+    match /survey_aggregate/live {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // ---- Everything else ------------------------------------------------------------------------------
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
