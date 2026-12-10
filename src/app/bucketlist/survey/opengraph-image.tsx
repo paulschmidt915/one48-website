@@ -2,7 +2,7 @@ import { ImageResponse } from 'next/og'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
-export const alt = 'Bucketlist survey: where do you go when you have a free hour?'
+export const alt = 'Quick chat about how you spend your free time. Just 3 minutes.'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
@@ -21,12 +21,12 @@ export default async function Image() {
             <div style={{ display: 'flex', marginLeft: 20, fontSize: 34, fontWeight: 700 }}>Bucketlist</div>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <div style={{ display: 'flex', fontSize: 76, lineHeight: 1.08, fontWeight: 700, letterSpacing: -2, maxWidth: 700 }}>
-              Where do you go when you have a free hour?
+            <div style={{ display: 'flex', fontSize: 58, lineHeight: 1.12, fontWeight: 700, letterSpacing: -1.5, maxWidth: 740 }}>
+              Quick chat about how you spend your free time
             </div>
             <div style={{ display: 'flex', marginTop: 36 }}>
               <div style={{ display: 'flex', background: '#C2F2E4', borderRadius: 999, padding: '14px 30px', fontSize: 32, fontWeight: 600 }}>
-                Under 3 minutes. Anonymous.
+                Just 3 minutes. Anonymous.
               </div>
             </div>
           </div>

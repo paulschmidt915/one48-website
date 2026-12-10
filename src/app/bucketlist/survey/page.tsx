@@ -2,9 +2,8 @@ import type { Metadata } from 'next'
 import Survey from './Survey'
 
 const url = 'https://www.one48.de/bucketlist/survey'
-const title = 'Where do you go when you have a free hour? | Bucketlist survey'
-const description =
-  'A quick, anonymous survey for a WU Vienna course project. Takes under 3 minutes. Unter 3 Minuten, anonym.'
+const title = 'Quick chat about how you spend your free time'
+const description = 'Just 3 minutes, anonymous. A WU Vienna course project. Auch auf Deutsch.'
 
 export const metadata: Metadata = {
   title,
