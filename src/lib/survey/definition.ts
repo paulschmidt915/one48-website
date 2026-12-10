@@ -412,17 +412,6 @@ export const SCREENS: Screen[] = [
     ),
     options: [o('yes', 'Yes', 'Ja'), o('maybe', 'Maybe', 'Vielleicht'), o('no', 'No', 'Nein')],
   },
-  {
-    id: 'beta',
-    kind: 'beta',
-    key: 'beta_click',
-    q: l('Want a spot in the Vienna beta this spring?', 'Lust auf einen Platz in der Wiener Beta im Frühling?'),
-    yes: l('Count me in', 'Bin dabei'),
-    no: l('No thanks', 'Nein danke'),
-    emailLabel: l('Your e-mail', 'Deine E-Mail'),
-    emailNote: l('Stored separately from your answers.', 'Wird getrennt von deinen Antworten gespeichert.'),
-    send: l('Send', 'Senden'),
-  },
   { id: 'thanks', kind: 'thanks' },
 ]
 

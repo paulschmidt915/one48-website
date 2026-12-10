@@ -768,10 +768,12 @@ def pass_marks(c: Ctx) -> None:
     # 5
     comp = df[df["done"] == 1]
     n = len(comp)
-    if n < MIN_N:
+    if "beta_click" not in comp or comp["beta_click"].isna().all():
+        rows.append({"mark": "5 Beta tap (yes)", "population": "completers", "n": n, "estimate": "not asked", "ci95": "", "bar": ">= 15%", "verdict": "not asked (beta question removed from the survey)"})
+    elif n < MIN_N:
         rows.append({"mark": "5 Beta tap (yes)", "population": "completers", "n": n, "estimate": "n too small", "ci95": "", "bar": ">= 15%", "verdict": "n too small"})
     else:
-        k = int((comp.get("beta_click") == "yes").sum())
+        k = int((comp["beta_click"] == "yes").sum())
         p, lo, hi = wilson(k, n)
         miss = int(comp["beta_click"].isna().sum()) if "beta_click" in comp else n
         rows.append({"mark": "5 Beta tap (yes)", "population": f"completers (denominator = all completers, {miss} without an answer count as no)", "n": n, "estimate": fpct(p),

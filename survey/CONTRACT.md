@@ -31,6 +31,8 @@ Rules (`survey/firestore.rules`): no reads anywhere except `survey_aggregate/liv
 
 ## API (Next.js route handlers, JSON in and out, `Cache-Control: no-store`)
 
+> Note (10 Dec 2026): the beta question (`beta_click`) was taken out of the survey flow, so no e-mail is collected any more. The route, the `survey_waitlist` collection and the beta dock code are still there; to bring it back, add the `beta` screen after `price` in `SCREENS` (`src/lib/survey/definition.ts`, see git history).
+
 | Route | Body | Result |
 | --- | --- | --- |
 | `POST /api/survey/start` | `{ lang, src?, dev?, website? }` (`website` = honeypot) | `{ token, arm }`; creates the document with `consentAt` = now. A filled honeypot returns a fake token and stores nothing |
