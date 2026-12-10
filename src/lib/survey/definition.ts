@@ -415,7 +415,7 @@ export const SCREENS: Screen[] = [
   { id: 'thanks', kind: 'thanks' },
 ]
 
-/** Optional block, offered on the thanks screen ("2 more minutes"). Unscored context. */
+/** Optional block, offered on the thanks screen ("a few more questions"). Unscored context. */
 export const EXTRA_SCREENS: Screen[] = [
   {
     id: 'e_top2',
@@ -504,8 +504,8 @@ export const COPY = {
     lead: l('Your answers are in.', 'Deine Antworten sind angekommen.'),
     group: l('Everyone so far', 'Alle bisher'),
     you: l('You', 'Du'),
-    more: l('2 more minutes?', 'Noch 2 Minuten?'),
-    moreLead: l('A few extra questions make the results sharper.', 'Ein paar Zusatzfragen machen die Ergebnisse genauer.'),
+    more: l('A few more questions?', 'Noch ein paar Fragen?'),
+    moreLead: l('They make the results sharper.', 'Sie machen die Ergebnisse genauer.'),
     moreYes: l('Yes, gladly', 'Ja, gern'),
     moreNo: l("No, I'm done", 'Nein, fertig'),
     done: l('All done, thank you!', 'Alles erledigt, danke!'),
