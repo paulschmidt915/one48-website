@@ -20,7 +20,7 @@ export default function Dock({
   start,
 }: DockProps & { screen: Screen | undefined; id: string; start: { busy: boolean; error: boolean; run: () => void } }) {
   const p = { ctx, sub, onStep }
-  if (id === DONE_ID) return <DoneDock ctx={ctx} />
+  if (id === DONE_ID) return <DoneDock />
   if (!screen) return null
   switch (screen.kind) {
     case 'welcome':

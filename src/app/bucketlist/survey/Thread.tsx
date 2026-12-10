@@ -5,7 +5,7 @@ import { COPY, CHAT_COPY, type Lang } from '@/lib/survey/definition'
 import type { Item } from './chat'
 import { reducedMotion } from './flow'
 import { CONCEPT_ICONS } from './icons'
-import { Everyone, Result, useAggregate } from './ThanksParts'
+import { Everyone, useAggregate } from './ThanksParts'
 import { t, type Ctx } from './ui'
 
 function Avatar({ show }: { show: boolean }) {
@@ -71,7 +71,6 @@ function ThanksBlock({ ctx }: { ctx: Ctx }) {
         <h2 className="sv-h sv-h--s2">{t(COPY.thanks.title, lang)}</h2>
         <p className="sv-body">{t(COPY.thanks.lead, lang)}</p>
       </div>
-      <Result ctx={ctx} />
       {agg ? <Everyone ctx={ctx} agg={agg} /> : null}
     </div>
   )

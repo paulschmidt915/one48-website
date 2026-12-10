@@ -533,26 +533,14 @@ export const COPY = {
   lessThanMin: l('under a minute left', 'noch unter einer Minute'),
   thanks: {
     title: l('Thank you!', 'Danke dir!'),
-    lead: l('Your answers are in. Here is what they say about you.', 'Deine Antworten sind angekommen. Das sagen sie über dich.'),
+    lead: l('Your answers are in.', 'Deine Antworten sind angekommen.'),
     group: l('Everyone so far', 'Alle bisher'),
     you: l('You', 'Du'),
-    share: l('Share with a friend', 'Mit Freund:innen teilen'),
-    shareText: l(
-      'A 3-minute survey about finding places when you are free:',
-      'Eine 3-Minuten-Umfrage darüber, wie man Orte findet, wenn man Zeit hat:',
-    ),
-    copied: l('Link copied', 'Link kopiert'),
     more: l('2 more minutes?', 'Noch 2 Minuten?'),
     moreLead: l('A few extra questions make the results sharper.', 'Ein paar Zusatzfragen machen die Ergebnisse genauer.'),
     moreYes: l('Yes, gladly', 'Ja, gern'),
     moreNo: l("No, I'm done", 'Nein, fertig'),
     done: l('All done, thank you!', 'Alles erledigt, danke!'),
-  },
-  /** Result lines on the thanks screen. {x} placeholders are filled by the UI. */
-  result: {
-    saved: l('Saved vs. visited', 'Gespeichert vs. besucht'),
-    topProblem: l('The situation you want solved most', 'Das Problem, das du am liebsten gelöst hättest'),
-    tension: l('How much it describes you', 'Wie sehr es auf dich zutrifft'),
   },
   resume: {
     title: l('Welcome back', 'Willkommen zurück'),

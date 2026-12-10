@@ -1,7 +1,6 @@
 'use client'
 
 import { COPY } from '@/lib/survey/definition'
-import { ShareButton } from '../ThanksParts'
 import { Button, Footer, t, type Ctx } from '../ui'
 import { Frame } from './Frame'
 
@@ -24,7 +23,7 @@ export function NextDock({ ctx }: { ctx: Ctx }) {
   return <Frame actions={<Footer lang={ctx.lang} onNext={() => ctx.advance()} />}>{null}</Frame>
 }
 
-/** Thanks: the extras offer and Share. */
+/** Thanks: the extras offer. */
 export function ThanksDock({ ctx }: { ctx: Ctx }) {
   return (
     <Frame
@@ -35,15 +34,11 @@ export function ThanksDock({ ctx }: { ctx: Ctx }) {
         </>
       }
     >
-      <ShareButton ctx={ctx} />
+      {null}
     </Frame>
   )
 }
 
-export function DoneDock({ ctx }: { ctx: Ctx }) {
-  return (
-    <Frame>
-      <ShareButton ctx={ctx} />
-    </Frame>
-  )
+export function DoneDock() {
+  return <Frame>{null}</Frame>
 }
