@@ -576,7 +576,7 @@ def section_dropoff(c: Ctx) -> None:
                          "n_answered": n, "pct_answered": fpct(n / len(base)) if len(base) else "-", "note": row.get("note", "")})
         t = pd.DataFrame(rows)
         save_table(t, c.tables / "missing_data.csv")
-        r.table(t[["variable", "base", "N_base", "n_answered", "pct_answered", "note"]], "Open answers (e_nopay, e_must) are not in the wide file; their lengths are in the *_chars columns.")
+        r.table(t[["variable", "base", "N_base", "n_answered", "pct_answered", "note"]], "Open answers (e_nopay) are not in the wide file; their lengths are in the *_chars columns.")
     else:
         r.p("_codebook.csv not found: missing-data table skipped._")
 

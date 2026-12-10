@@ -178,9 +178,6 @@ def main() -> None:
             row["disc"] = "|".join(disc)
             for o in by_var["disc"]["allowed_values"].split("|"):
                 row[f"disc__{o}"] = int(o in disc)
-            for k in ("e_must_chars",):
-                if k in row and rng.random() < 0.7:
-                    row[k] = int(rng.integers(12, 160))
             if a["pay_open"] == 1 and "e_nopay_chars" in row and rng.random() < 0.7:
                 row["e_nopay_chars"] = int(rng.integers(12, 120))
 

@@ -1,6 +1,6 @@
 # Coding the open answers
 
-Two optional questions: `e_nopay` (why not pay anything; only shown after "not at all open") and `e_must` (the one thing the app must do). They come from the optional block, so expect few answers (see `missing_data.csv`). The goal is a small, honest table of categories with counts and two or three illustrative quotes, not statistics.
+One optional question: `e_nopay` (why not pay anything; only shown after "not at all open"). They come from the optional block, so expect few answers (see `missing_data.csv`). The goal is a small, honest table of categories with counts and two or three illustrative quotes, not statistics.
 
 Input: `survey/out/open_answers.csv` (`id, key, lang, text, code`). Answers are German or English; code them in the language they are written in, one set of categories per question.
 
@@ -9,7 +9,6 @@ Input: `survey/out/open_answers.csv` (`id, key, lang, text, code`). Answers are 
 1. **Read first.** Two people read the first 30 answers of a question (all of them if fewer) alone, without coding.
 2. **Define about eight categories** for that question, together, from what you read (inductive), not from what you hoped to find. For each: a short name, a one-line rule, one example. Always include `other` and `unclear` (empty, joke, off topic). Merge categories that you cannot tell apart. The list below is only a start for the discussion, expect to change it.
    - `e_nopay`: free alternatives are good enough (Google Maps, friends); does not value it or does not need it; cannot afford it (student); distrusts the app, privacy; does not pay for apps in general; would pay under conditions; other; unclear.
-   - `e_must`: fast saving; finds places that are open and nearby now; good recommendations from trusted people; works offline or without internet; shares or syncs with friends; accurate and current information; simple, no effort; other; unclear.
 3. **Write the codebook** in a file next to the exports (category, rule, example, border cases). Freeze it before step 4. Rule of thumb: one **primary** code per answer, the one that fits the main point; if an answer has two points, take the one named first.
 4. **Two coders code all answers independently**, each in their own copy of `open_answers.csv` (fill the `code` column, lower-case category names, identical spelling; leave nothing half coded). Do not talk while coding.
 5. **Agreement:** `survey/.venv/bin/python survey/analyze.py --kappa coded_a.csv coded_b.csv` prints Cohen's kappa with an interval, raw agreement, kappa per question, the confusion matrix and writes the disagreements to `survey/out/analysis/tables/kappa_disagreements.csv`. Aim for kappa of at least 0.60. Below that: sharpen the category rules (use the confusion matrix to see which categories are mixed up) and code again.

@@ -96,14 +96,14 @@ test('answer: valid keys are kept, others dropped and counted', () => {
   const r = parseAnswer({
     token,
     screen: 'age',
-    answers: { age_band: '20_24', city: 'mars', t_a: 4, t_b: 9, evil: 'x', __proto__: 'x', constructor: 'x', save: ['maps', 'notes'], e_must: ' hi\n' },
+    answers: { age_band: '20_24', city: 'mars', t_a: 4, t_b: 9, evil: 'x', __proto__: 'x', constructor: 'x', save: ['maps', 'notes'], e_nopay: ' hi\n' },
     ms: { age: 4200, city: -1, welcome: 1.5, nope: 5, tension: 3_600_001, status: 3_600_000 },
     order: { top1: ['b', 'a', 'd', 'c'], save: ['maps', 'maps'], tension: ['t_a', 'zzz'], bad_screen: ['a'] },
     done: true,
     extra: true,
   })
   assert.ok(r)
-  assert.deepEqual(r.answers, { age_band: '20_24', t_a: 4, save: ['maps', 'notes'], e_must: 'hi' })
+  assert.deepEqual(r.answers, { age_band: '20_24', t_a: 4, save: ['maps', 'notes'], e_nopay: 'hi' })
   assert.deepEqual(r.ms, { age: 4200, status: 3_600_000 })
   assert.deepEqual(r.order, { top1: ['b', 'a', 'd', 'c'] })
   assert.equal(r.done, true)

@@ -472,17 +472,6 @@ export const EXTRA_SCREENS: Screen[] = [
     placeholder: l('A sentence is enough', 'Ein Satz reicht'),
     optional: true,
   },
-  {
-    id: 'e_must',
-    kind: 'text',
-    key: 'e_must',
-    q: l(
-      'What is the one thing such an app would have to do for you to use it every week?',
-      'Was müsste so eine App unbedingt können, damit du sie jede Woche nutzt?',
-    ),
-    placeholder: l('A sentence is enough', 'Ein Satz reicht'),
-    optional: true,
-  },
 ]
 
 /** `e_nopay` is only shown when pay_open was 1 ("Not at all open"). */

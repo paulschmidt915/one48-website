@@ -165,7 +165,6 @@ test('answers are mapped from ids only; prose, unknown keys and injection-lookin
       out_freq: '5_8',
       save: ['maps', 'notes', evil],
       last_decision: 'asked',
-      e_must: evil,
       e_nopay: evil,
       main_tool: evil,
       t_a: 9,
@@ -181,7 +180,7 @@ test('answers are mapped from ids only; prose, unknown keys and injection-lookin
     },
   })
   const text = prompt.instructions + '\n' + prompt.input
-  assert.ok(!/ignore all|euro|someone@example|e_must|keep_plus/i.test(text), text)
+  assert.ok(!/ignore all|euro|someone@example|e_nopay|keep_plus/i.test(text), text)
   assert.ok(!text.includes(secret))
   // what is kept: valid ids of this and earlier screens, rendered as labels
   assert.match(prompt.input, /Where do you live most of the year\?: Vienna/)
@@ -195,7 +194,7 @@ test('answers are mapped from ids only; prose, unknown keys and injection-lookin
 })
 
 test('render: lists, scales and grid rows become labels, text answers are ignored', () => {
-  const ctx = renderAnswers('tension', { save: ['maps', 'notes'], t_a: 5, t_b: 1, saved_n: '11_30', e_must: 'free text' })
+  const ctx = renderAnswers('tension', { save: ['maps', 'notes'], t_a: 5, t_b: 1, saved_n: '11_30', e_nopay: 'free text' })
   assert.deepEqual(ctx.earlier.sort(), [
     'How do you keep places you want to try?: Google Maps lists or stars; Notes app',
     'How many places have you saved?: 11–30',
