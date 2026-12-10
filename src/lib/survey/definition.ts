@@ -465,19 +465,6 @@ export const EXTRA_SCREENS: Screen[] = [
     options: [o('0', 'None', 'Keine'), o('1', 'One', 'Einen'), o('2_3', '2–3', '2–3'), o('4_6', '4–6', '4–6'), o('7p', '7 or more', '7 oder mehr')],
   },
   {
-    id: 'e_spend',
-    kind: 'single',
-    key: 'spend',
-    q: l('Roughly how much do you spend per month on going out?', 'Wie viel gibst du ungefähr pro Monat fürs Ausgehen aus?'),
-    options: [
-      o('u50', 'Under €50', 'Unter 50 €'),
-      o('50_100', '€50–100', '50–100 €'),
-      o('100_200', '€100–200', '100–200 €'),
-      o('200_300', '€200–300', '200–300 €'),
-      o('300p', 'Over €300', 'Über 300 €'),
-    ],
-  },
-  {
     id: 'e_today',
     kind: 'text',
     key: 'e_today',

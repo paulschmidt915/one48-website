@@ -170,7 +170,6 @@ def main() -> None:
                 "origin": str(rng.choice(["at", "eu", "non_eu"], p=[0.6, 0.25, 0.15])),
                 "new_in_city": str(rng.choice(["yes", "no"], p=[0.3, 0.7])),
                 "trips": str(rng.choice(["0", "1", "2_3", "4_6", "7p"], p=[0.1, 0.2, 0.4, 0.2, 0.1])),
-                "spend": str(rng.choice(["u50", "50_100", "100_200", "200_300", "300p"], p=[0.15, 0.3, 0.3, 0.15, 0.1])),
             }
             for var, val in ex.items():
                 if var in by_var:

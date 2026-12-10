@@ -15,4 +15,4 @@ The codebook is generated, not written by hand: `node survey/export.mjs` (or `no
 | `tests_assumption` | The pass mark, Insight Score component or comparison the variable feeds; "Context (unscored)" otherwise. |
 | `note` | Skippable or optional questions, conditions (`e_nopay` only when `pay_open` = 1; `main_tool` only when two or more tools were ticked). |
 
-Conventions: empty cell = not answered or not reached. `arm` is the price in cents (199, 299, 499). `done` = the thanks screen was reached. `extra` = took the optional block (`top2`, `disc`, `origin`, `new_in_city`, `trips`, `spend`, `e_*`). `active_seconds` is the sum of all `ms_` columns divided by 1000.
+Conventions: empty cell = not answered or not reached. `arm` is the price in cents (199, 299, 499). `done` = the thanks screen was reached. `extra` = took the optional block (`top2`, `disc`, `origin`, `new_in_city`, `trips`, `e_*`). `active_seconds` is the sum of all `ms_` columns divided by 1000.
