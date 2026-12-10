@@ -1,14 +1,23 @@
 'use client'
 
-import { useMemo, useRef, useState } from 'react'
-import { SAVE_OPTIONS, type Opt, type Screen as Def } from '@/lib/survey/definition'
+import { Fragment, useMemo, useRef, useState, type ReactNode } from 'react'
+import { SAVE_OPTIONS, TENSION_BOLD, type Lang, type Opt, type Screen as Def } from '@/lib/survey/definition'
 import { inOrder, solveTools } from '../flow'
 import { Chip, Footer, t } from '../ui'
 import { Frame, Segments, type DockProps } from './Frame'
 
 type Choice = Extract<Def, { kind: 'single' | 'multi' | 'price' }>
 
-function ChipList({ options, label, isActive, onPick, multi }: { options: Opt[]; label: (o: Opt) => string; isActive: (id: string) => boolean; onPick: (o: Opt) => void; multi?: boolean }) {
+/** `text` with the key phrases of tension statement `id` (a top1 option) in bold. */
+function boldPhrases(text: string, id: string, lang: Lang): ReactNode {
+  const key = `t_${id.slice(-1)}`
+  const phrases = (TENSION_BOLD[key]?.[lang] ?? '').split('|').filter((p) => p && text.includes(p))
+  if (!phrases.length) return text
+  const re = new RegExp(`(${phrases.map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`)
+  return text.split(re).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : <Fragment key={i}>{part}</Fragment>))
+}
+
+function ChipList({ options, label, isActive, onPick, multi, rich }: { options: Opt[]; label: (o: Opt) => string; isActive: (id: string) => boolean; onPick: (o: Opt) => void; multi?: boolean; rich?: (o: Opt, text: string) => ReactNode }) {
   const inline = options.every((o) => Math.max(o.label.en.length, o.label.de.length) <= 14)
   return (
     <div className={inline ? 'sv-chips' : 'sv-list'} role="group">
@@ -16,7 +25,7 @@ function ChipList({ options, label, isActive, onPick, multi }: { options: Opt[];
         const text = label(o)
         return (
           <Chip key={o.id} active={isActive(o.id)} check={multi} long={text.length > 60} onClick={() => onPick(o)}>
-            {text}
+            {rich ? rich(o, text) : text}
           </Chip>
         )
       })}
@@ -57,6 +66,7 @@ export function ChoiceDock({ screen, ctx }: { screen: Choice; ctx: DockProps['ct
         options={options}
         multi={multi}
         label={(o) => t(o.label, lang)}
+        rich={screen.id === 'top1' || screen.id === 'e_top2' ? (o, text) => boldPhrases(text, o.id, lang) : undefined}
         isActive={(id) => (multi ? Array.isArray(sel) && sel.includes(id) : sel === id)}
         onPick={(o) => {
           if (multi) return toggle(o)

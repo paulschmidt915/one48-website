@@ -147,6 +147,17 @@ export const TENSIONS: Row[] = [
   },
 ]
 
+/**
+ * Key phrases printed bold in the four statements on the "which would you most like solved" screen, so the
+ * options can be told apart at a glance. Each phrase must appear verbatim in the statement.
+ */
+export const TENSION_BOLD: Record<string, L> = {
+  t_a: { en: 'limited free time|truly worth it|scrolling and searching', de: 'knappe Freizeit|wirklich lohnen|suche und scrolle ich nur' },
+  t_b: { en: 'save places|can\'t find them', de: 'speichere Orte|finde ich sie nicht wieder' },
+  t_c: { en: 'match my taste|same tourist spots', de: 'zu meinem Geschmack passen|immer dieselben Touristenorte' },
+  t_d: { en: 'hour to spare|nearby and open now|wherever is closest', de: 'eine Stunde Zeit|in der Nähe und jetzt geöffnet|wo es gerade am nächsten ist' },
+}
+
 /** Letters used by `top1`: a → t_a … d → t_d. */
 export const TOP_IDS = ['a', 'b', 'c', 'd'] as const
 
