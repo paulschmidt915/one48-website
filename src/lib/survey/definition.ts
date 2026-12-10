@@ -465,14 +465,6 @@ export const EXTRA_SCREENS: Screen[] = [
     options: [o('0', 'None', 'Keine'), o('1', 'One', 'Einen'), o('2_3', '2–3', '2–3'), o('4_6', '4–6', '4–6'), o('7p', '7 or more', '7 oder mehr')],
   },
   {
-    id: 'e_today',
-    kind: 'text',
-    key: 'e_today',
-    q: l('What do you do today when you have a free hour and no plan?', 'Was machst du heute, wenn du eine freie Stunde und keinen Plan hast?'),
-    placeholder: l('A sentence is enough', 'Ein Satz reicht'),
-    optional: true,
-  },
-  {
     id: 'e_nopay',
     kind: 'text',
     key: 'e_nopay',

@@ -45,7 +45,7 @@ Local test without Firebase: the API writes `.survey-dev/responses.jsonl`; use `
 
 | File | Content |
 | --- | --- |
-| `responses_wide.csv` | One row per respondent. `id` is a sequential anonymous number in order of start time (not the token). Columns: lang, src, dev, arm, created (day only, Vienna time), consent, done, extra, last_screen, active_seconds (sum of screen times), wall_seconds (updatedAt minus createdAt), every answer key from `definition.ts`, list answers as `a\|b\|c` plus one 0/1 column per option (`save__maps`), open-answer lengths (`e_today_chars`), and `ms_<screen>` milliseconds per screen. Open texts are **not** in this file. |
+| `responses_wide.csv` | One row per respondent. `id` is a sequential anonymous number in order of start time (not the token). Columns: lang, src, dev, arm, created (day only, Vienna time), consent, done, extra, last_screen, active_seconds (sum of screen times), wall_seconds (updatedAt minus createdAt), every answer key from `definition.ts`, list answers as `a\|b\|c` plus one 0/1 column per option (`save__maps`), open-answer lengths (`e_must_chars`), and `ms_<screen>` milliseconds per screen. Open texts are **not** in this file. |
 | `responses_long.csv` | `id, key, value`; a list answer has one row per ticked option. |
 | `open_answers.csv` | `id, key, lang, text, code` with an empty `code` column for the coders. A text that starts with `=`, `+`, `-` or `@` gets a leading `'` so spreadsheets do not run it as a formula. |
 | `waitlist_count.txt` | The number of waitlist entries. E-mail addresses are never exported unless you pass `--with-emails`, which writes them to a separate `waitlist_emails.csv` (email, lang, src; keep it private, use it for the beta invitation only). |

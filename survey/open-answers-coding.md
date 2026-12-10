@@ -1,6 +1,6 @@
 # Coding the open answers
 
-Three optional questions: `e_today` (what do you do today with a free hour and no plan), `e_nopay` (why not pay anything; only shown after "not at all open") and `e_must` (the one thing the app must do). They come from the optional block, so expect few answers (see `missing_data.csv`). The goal is a small, honest table of categories with counts and two or three illustrative quotes, not statistics.
+Two optional questions: `e_nopay` (why not pay anything; only shown after "not at all open") and `e_must` (the one thing the app must do). They come from the optional block, so expect few answers (see `missing_data.csv`). The goal is a small, honest table of categories with counts and two or three illustrative quotes, not statistics.
 
 Input: `survey/out/open_answers.csv` (`id, key, lang, text, code`). Answers are German or English; code them in the language they are written in, one set of categories per question.
 
@@ -8,7 +8,6 @@ Input: `survey/out/open_answers.csv` (`id, key, lang, text, code`). Answers are 
 
 1. **Read first.** Two people read the first 30 answers of a question (all of them if fewer) alone, without coding.
 2. **Define about eight categories** for that question, together, from what you read (inductive), not from what you hoped to find. For each: a short name, a one-line rule, one example. Always include `other` and `unclear` (empty, joke, off topic). Merge categories that you cannot tell apart. The list below is only a start for the discussion, expect to change it.
-   - `e_today`: asks friends or someone; searches Maps or social media; goes somewhere nearby or close; goes to a saved or known place; walks or wanders without a plan; stays in, phone, couch; does something that needs no place (sport, errands); other; unclear.
    - `e_nopay`: free alternatives are good enough (Google Maps, friends); does not value it or does not need it; cannot afford it (student); distrusts the app, privacy; does not pay for apps in general; would pay under conditions; other; unclear.
    - `e_must`: fast saving; finds places that are open and nearby now; good recommendations from trusted people; works offline or without internet; shares or syncs with friends; accurate and current information; simple, no effort; other; unclear.
 3. **Write the codebook** in a file next to the exports (category, rule, example, border cases). Freeze it before step 4. Rule of thumb: one **primary** code per answer, the one that fits the main point; if an answer has two points, take the one named first.
