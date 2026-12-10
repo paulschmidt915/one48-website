@@ -33,8 +33,14 @@ export function nextId(id: string, answers: Answers): string {
     const i = list.findIndex((s) => s.id === id)
     return list[i + 1]?.id ?? DONE_ID
   }
-  const i = SCREENS.findIndex((s) => s.id === id)
-  return SCREENS[i + 1]?.id ?? DONE_ID
+  let i = SCREENS.findIndex((s) => s.id === id) + 1
+  while (i < SCREENS.length && isSkipped(SCREENS[i].id, answers)) i++
+  return SCREENS[i]?.id ?? DONE_ID
+}
+
+/** The phone check is about saved places, so it is left out for people who save none. */
+function isSkipped(id: string, answers: Answers): boolean {
+  return id === 'phone' && Array.isArray(answers.save) && answers.save.includes('none')
 }
 
 // ---- Time budget (seconds), scaled so the main flow adds up to about 160 s ---------------------------
