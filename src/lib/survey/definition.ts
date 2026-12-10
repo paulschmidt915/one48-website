@@ -405,11 +405,11 @@ export const SCREENS: Screen[] = [
     id: 'price',
     kind: 'price',
     key: 'keep_plus',
-    intro: l(
-      'Free for 14 days. Then: free with limits, or Plus with unlimited places and lists.',
-      '14 Tage kostenlos. Danach: gratis mit Limits, oder Plus mit unbegrenzten Orten und Listen.',
+    intro: l('Free for 14 days.', '14 Tage kostenlos.'),
+    q: l(
+      'After that it costs {price} a month. Is that fine for you, and would you keep it?',
+      'Danach kostet es {price} im Monat. Wäre das für dich in Ordnung, und würdest du es behalten?',
     ),
-    q: l('Plus costs {price} a month. Would you keep it?', 'Plus kostet {price} im Monat. Würdest du es behalten?'),
     options: [o('yes', 'Yes', 'Ja'), o('maybe', 'Maybe', 'Vielleicht'), o('no', 'No', 'Nein')],
   },
   {
