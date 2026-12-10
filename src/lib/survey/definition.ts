@@ -245,7 +245,7 @@ export const SCREENS: Screen[] = [
       o('asked', 'Asked someone', 'Habe jemanden gefragt'),
       o('searched', 'Searched on Maps or social media', 'Habe auf Maps oder Social Media gesucht'),
       o('nearby', 'Went somewhere nearby', 'Bin irgendwo in der Nähe hingegangen'),
-      o('planned', 'Had already planned it', 'Hatte schon etwas geplant'),
+      o('asked_ai', 'Asked AI where to go', 'Habe eine KI gefragt, wohin ich gehen soll'),
       o('stayed', 'Stayed in', 'Bin zu Hause geblieben'),
     ],
   },
