@@ -71,11 +71,11 @@ export const FREQUENCY: Scale = {
 
 export const SOLVES: Scale = {
   labels: [
-    l('Does not solve it at all', 'Löst es gar nicht'),
-    l('Solves it slightly', 'Löst es kaum'),
-    l('Solves it somewhat', 'Löst es teilweise'),
-    l('Solves it very well', 'Löst es sehr gut'),
-    l('Solves it completely', 'Löst es vollständig'),
+    l('No, not at all', 'Nein, gar nicht'),
+    l('A little', 'Ein wenig'),
+    l('Somewhat', 'Teilweise'),
+    l('Mostly', 'Größtenteils'),
+    l('Yes, completely', 'Ja, vollständig'),
   ],
   ends: [l('Not at all', 'Gar nicht'), l('Completely', 'Vollständig')],
 }
@@ -315,7 +315,10 @@ export const SCREENS: Screen[] = [
     kind: 'solve',
     keys: { tool: 'main_tool', rating: 'solve_main' },
     qTool: l('Which of these do you rely on most?', 'Worauf verlässt du dich am meisten?'),
-    qRating: l('How well does it solve that problem for you?', 'Wie gut löst es das Problem für dich?'),
+    qRating: l(
+      'Do you feel you already do something that solves the problem you just picked?',
+      'Hast du das Gefühl, schon etwas zu tun, das das Problem löst, das du gerade gewählt hast?',
+    ),
     scale: SOLVES,
   },
   {

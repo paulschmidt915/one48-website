@@ -47,7 +47,7 @@ const ITEMS: Map<string, Item> = (() => {
       items.set(s.key, { screen: s.id, q: 'How often the situation they most want solved happens to them', show: (v, lang) => scaleLabel(FREQUENCY, v, lang) })
     else if (s.kind === 'solve') {
       items.set(s.keys.tool, { screen: s.id, q: s.qTool.en, show: optionsShow(SAVE_OPTIONS) })
-      items.set(s.keys.rating, { screen: s.id, q: `${s.qRating.en} (the tool they rely on most)`, show: (v, lang) => scaleLabel(SOLVES, v, lang) })
+      items.set(s.keys.rating, { screen: s.id, q: 'Whether they feel they already do something that solves the problem they picked (asked about the tool they rely on most)', show: (v, lang) => scaleLabel(SOLVES, v, lang) })
     }
   }
   return items
@@ -67,7 +67,7 @@ const TOPICS: Record<string, string> = {
   tension: 'rating four short statements about finding places in free time',
   top1: 'picking which of those four situations they would most like to see solved',
   f_top: 'how often that situation happens to them',
-  solve: 'what they rely on today for that situation and how well it works',
+  solve: 'whether they already do something today that solves that situation',
   pay: 'how open they are to paying for a solution to that situation',
   friction: 'rating how much each step from finding a tip to visiting a place annoys them',
   concept: 'a short idea they will be asked to react to',
