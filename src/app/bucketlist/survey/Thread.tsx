@@ -136,7 +136,8 @@ export default function Thread({ items, ctx, dockH, head }: { items: Item[]; ctx
         const prev = items[i - 1]
         const isBot = it.type === 'bot' || it.type === 'typing' || it.type === 'cards' || it.type === 'thanks'
         const prevBot = prev ? prev.type === 'bot' || prev.type === 'typing' || prev.type === 'cards' || prev.type === 'thanks' : false
-        const runStart = isBot && !prevBot
+        // a full-width block (cards, thanks) has no avatar, so the bubble after it starts a new run
+        const runStart = isBot && (!prevBot || prev?.type === 'cards' || prev?.type === 'thanks')
         const gap = prev && isBot !== prevBot ? ' sv-gap' : ''
         switch (it.type) {
           case 'user':
