@@ -203,7 +203,8 @@ export function useSurvey() {
         extra = true
         payload.extra = true
       }
-      if (target) payload.screen = dest
+      // the API needs a screen with every call; after the last question there is no next one, so it names the one just answered
+      payload.screen = target ? dest : currentOf(s)
       if (Object.keys(out).length) payload.answers = out
       enteredAt.current = Date.now()
       const stack = [...s.stack, dest]
