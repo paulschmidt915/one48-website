@@ -103,7 +103,8 @@ export default function Survey() {
 
   // ---- dock: visible only when it is the person's turn ----
   const busy = state.turn !== null || stepTyping || state.startBusy
-  const dockVisible = running && !busy
+  // nothing is left to tap on the very last message, so no empty dock bar
+  const dockVisible = running && !busy && cur !== DONE_ID
   const appRef = useRef<HTMLDivElement>(null)
   const dockRef = useRef<HTMLDivElement>(null)
   const [dockH, setDockH] = useState(0)

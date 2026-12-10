@@ -38,7 +38,3 @@ export function ThanksDock({ ctx }: { ctx: Ctx }) {
     </Frame>
   )
 }
-
-export function DoneDock() {
-  return <Frame>{null}</Frame>
-}

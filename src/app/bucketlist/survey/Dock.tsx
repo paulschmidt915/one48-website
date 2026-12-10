@@ -6,7 +6,7 @@ import { ChoiceDock, PairDock, SolveToolDock, BetaChoiceDock } from './docks/Chi
 import { BetaEmailDock, TextDock } from './docks/InputDocks'
 import type { DockProps } from './docks/Frame'
 import { GridDock, ScaleDock, SolveRatingDock } from './docks/ScaleDocks'
-import { DoneDock, NextDock, StartDock, ThanksDock } from './docks/TailDocks'
+import { NextDock, StartDock, ThanksDock } from './docks/TailDocks'
 import { DONE_ID } from './flow'
 import type { Ctx } from './ui'
 
@@ -20,7 +20,7 @@ export default function Dock({
   start,
 }: DockProps & { screen: Screen | undefined; id: string; start: { busy: boolean; error: boolean; run: () => void } }) {
   const p = { ctx, sub, onStep }
-  if (id === DONE_ID) return <DoneDock />
+  if (id === DONE_ID) return null
   if (!screen) return null
   switch (screen.kind) {
     case 'welcome':
