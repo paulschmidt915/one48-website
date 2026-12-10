@@ -354,8 +354,8 @@ export const SCREENS: Screen[] = [
         icon: 'save',
         title: l('Save a tip in seconds', 'Tipp in Sekunden speichern'),
         text: l(
-          'Share a reel or a screenshot. Bucketlist recognises the place and remembers who recommended it.',
-          'Teile ein Reel oder einen Screenshot. Bucketlist erkennt den Ort und merkt sich, wer ihn empfohlen hat.',
+          'Share a reel or a screenshot. Our app recognises the place and remembers who recommended it.',
+          'Teile ein Reel oder einen Screenshot. Unsere App erkennt den Ort und merkt sich, wer ihn empfohlen hat.',
         ),
       },
       {
